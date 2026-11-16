@@ -30,6 +30,8 @@ module Admin
         settings: editable_settings,
         themeCss: @source.css,
         defaultFonts: StudioVersion::DEFAULT_FONTS,
+        sectionTemplatesUrl: admin_section_templates_path,
+        enabledFeatures: AppFeatures::DEFINITIONS.keys.to_h { |key| [ key, AppFeatures.enabled?(key) ] },
         legalDocuments: legal_documents,
         legalDocumentHtml: legal_documents.transform_values { |fields| helpers.legal_rich_text(fields["body"]).to_s },
         publishedLegalDocuments: published_legal_documents,

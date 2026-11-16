@@ -7,6 +7,7 @@
     <p class="studio-control-help">Le fond uni remplace le dégradé. Le texte s’adapte tant que vous ne choisissez pas sa couleur. Les choix faits sur un élément restent prioritaires.</p>
     <button type="button" class="studio-section-select" data-select-section>Sélectionner toute la section</button>
   </div></details>
+  <fieldset data-section-template-controls hidden><legend>Modèle de section</legend><p class="studio-control-help">Conservez toute la section pour la réutiliser sur d’autres pages.</p><button type="button" class="studio-section-select" data-template-save>Enregistrer comme modèle</button><button type="button" class="studio-section-select" data-template-update hidden>Mettre à jour le modèle d’origine</button></fieldset>
   <fieldset data-element-colors><legend>Couleurs de l’élément</legend><div class="studio-control-row"><label>Texte<input type="color" data-simple-style="color"></label><label>Fond<input type="color" data-simple-style="background-color"></label></div></fieldset>
   <fieldset><legend>Typographie</legend>
     <div class="studio-control-field"><label for="studio-element-font">Police</label><select id="studio-element-font" data-simple-style="font-family"><option value="">Police du site</option><%= options_for_select(StudioVersion::FONTS) %></select></div>

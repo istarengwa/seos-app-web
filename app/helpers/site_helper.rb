@@ -64,12 +64,12 @@ module SiteHelper
       values = SiteDesign.templates.fetch(template_key).fetch("fields").transform_values { |field| field["default"] }.merge(block.fetch("values", {}))
       slots.each { |slot| slot.inner_html = render(partial, section_values: values) }
     end
-    if (slot = doc.at_css(".travel-missions-slot"))
+    doc.css(".travel-missions-slot").each do |slot|
       block = blocks.find { |item| item["template"] == "travel-missions" } || { "id" => "travel-missions", "values" => {} }
       values = SiteDesign.templates.fetch("travel-missions").fetch("fields").transform_values { |field| field["default"] }.merge(block.fetch("values", {}))
       slot.inner_html = render("volunteer_missions/catalogue", values: values, block_id: block["id"])
     end
-    if (slot = doc.at_css(".legal-tabs-slot"))
+    doc.css(".legal-tabs-slot").each do |slot|
       block = blocks.find { |item| item["template"] == "legal-center" } || { "id" => "legal-center", "values" => {} }
       values = SiteDesign.templates.fetch("legal-center").fetch("fields").transform_values { |field| field["default"] }.merge(block.fetch("values", {}))
       slot.inner_html = render("contents/legal_tabs", values: values, block_id: block["id"])

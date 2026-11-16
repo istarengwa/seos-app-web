@@ -77,6 +77,9 @@ Rails.application.routes.draw do
     resource :reauthentication, path: "verification", only: [ :new, :create ]
   end
   namespace :admin do
+    resources :section_templates, path: "modeles-sections", only: %i[index create update destroy] do
+      patch :restore, on: :member
+    end
     resources :features, path: "fonctionnalites", only: [ :index, :create ]
     resources :operations, only: [ :index, :create ] do
       match :user, via: [ :get, :post ], on: :member

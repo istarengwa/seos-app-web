@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_16_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_16_150000) do
   create_table "achievements", force: :cascade do |t|
     t.string "accent", default: "ocean", null: false
     t.boolean "active", default: true, null: false
@@ -869,6 +869,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_120000) do
     t.index ["author_id"], name: "index_studio_assets_on_author_id"
   end
 
+  create_table "studio_section_templates", force: :cascade do |t|
+    t.datetime "archived_at"
+    t.integer "author_id", null: false
+    t.datetime "created_at", null: false
+    t.string "description", default: "", null: false
+    t.json "document", default: {}, null: false
+    t.string "feature"
+    t.integer "lock_version", default: 0, null: false
+    t.string "name", null: false
+    t.string "name_key", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_studio_section_templates_on_author_id"
+    t.index ["name_key"], name: "index_active_studio_templates_on_name", unique: true, where: "archived_at IS NULL"
+    t.check_constraint "length(name) BETWEEN 1 AND 100", name: "studio_section_template_name_length"
+  end
+
   create_table "studio_versions", force: :cascade do |t|
     t.integer "author_id"
     t.datetime "created_at", null: false
@@ -1219,6 +1235,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_120000) do
   add_foreign_key "service_requests", "users", column: "provider_id"
   add_foreign_key "service_requests", "users", column: "requester_id"
   add_foreign_key "studio_assets", "users", column: "author_id"
+  add_foreign_key "studio_section_templates", "users", column: "author_id"
   add_foreign_key "studio_versions", "users", column: "author_id"
   add_foreign_key "testimonials", "point_reward_claims"
   add_foreign_key "testimonials", "users"

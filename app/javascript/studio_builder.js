@@ -8,6 +8,7 @@ import { installRetention } from "./studio_retention"
 import { outlineOptions, outlineLabel, installPageOutline } from "./studio_page_outline"
 import { registerCustomSection, customSectionHtml, customSectionCanvasCss, insertionTarget, installSectionControls } from "./studio_section_controls"
 import { installSiteTypography } from "./studio_typography"
+import { installSectionTemplates } from "./studio_section_templates"
 
 const root = document.querySelector("[data-studio-builder]")
 
@@ -82,7 +83,7 @@ if (root) {
     noticeOnUnload: false,
     telemetry: false,
     i18n: { locale: "fr", localeFallback: "fr", messages: { fr: french } },
-    canvasCss: `${waveSelector}{pointer-events:auto!important;cursor:pointer}.studio-wave-selection{outline:2px solid #087b91!important}${customSectionCanvasCss}`,
+    canvasCss: `${waveSelector}{pointer-events:auto!important;cursor:pointer}.studio-wave-selection{outline:2px solid #087b91!important}${customSectionCanvasCss}[data-studio-dynamic]:empty{min-height:100px;padding:24px;border:1px dashed #759ba6;background:#eef7f9;color:#173947}[data-studio-dynamic]:empty::before{content:attr(data-studio-dynamic) " · Les données à jour apparaîtront sur le site.";font:500 16px/1.6 sans-serif}`,
 
     cssIcons: "",
     components: config.initialHtml,
@@ -241,7 +242,10 @@ if (root) {
       if (!block.hidden) count += 1
     })
     library.querySelectorAll(".gjs-block-category").forEach(category => { category.hidden = !category.querySelector(".gjs-block:not([hidden])") })
+    const ownCategory = library.querySelector('[data-block-id^="seos-custom-"]')?.closest(".gjs-block-category")
+    if (ownCategory) ownCategory.parentElement.prepend(ownCategory)
     root.querySelector("[data-library-empty]").hidden = count > 0
+    root.querySelector("[data-template-library-tools]").hidden = view !== "sections"
   }
   root.dataset.libraryView = "widgets"
   root.querySelectorAll("[data-library-view]").forEach(button => button.addEventListener("click", () => {
@@ -259,8 +263,10 @@ if (root) {
     const blockElement = button.closest(".gjs-block")
     const block = editor.BlockManager.get(blockElement?.dataset.blockId)
     if (!block) return
-    const container = insertionTarget(editor, blockElement.dataset.libraryKind === "section" || blockElement.dataset.blockId === "seos-section", block.get("content"))
-    const added = container.append(block.get("content"))
+    const value = block.getContent()
+    const content = typeof value === "function" ? value() : value
+    const container = insertionTarget(editor, blockElement.dataset.libraryKind === "section" || blockElement.dataset.blockId === "seos-section", content)
+    const added = container.append(content)
     const selected = Array.isArray(added) ? added[0] : added
     if (selected) editor.select(selected)
   })
@@ -268,6 +274,7 @@ if (root) {
     const section = insertionTarget(editor, true).append(customSectionHtml)[0]
     if (section) editor.select(section)
   })
+  installSectionTemplates(editor, root, config, { addBlock, updateLibrary, csrf })
 
   const pages = root.querySelector("[data-studio-pages]")
   Object.entries(config.pages).forEach(([slug, page]) => pages.add(new Option(page.title || slug, slug, false, slug === config.page)))

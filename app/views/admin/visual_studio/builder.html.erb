@@ -22,6 +22,7 @@
         <div class="studio-v2-panel-heading"><span>Bibliothèque</span><h2>Glisser dans la page</h2></div>
         <div class="studio-create-section"><button type="button" data-studio-new-section>Créer une section libre</button><p>Une section vide à remplir avec vos textes, images et boutons.</p></div>
         <div class="studio-v2-library-switch"><button type="button" class="is-active" data-library-view="widgets">Éléments</button><button type="button" data-library-view="sections">Compositions</button></div>
+        <div class="studio-template-library-tools" data-template-library-tools hidden><p>Vos modèles se trouvent dans « Mes modèles ». Chaque ajout est une nouvelle copie.</p><button type="button" data-template-manage>Gérer mes modèles</button><p role="status" data-template-library-status></p></div>
         <label class="studio-v2-search"><span class="sr-only">Rechercher</span><%= quest_icon("spark") %><input type="search" placeholder="Rechercher un élément…" data-studio-search></label>
         <div class="studio-v2-real-library" data-studio-library></div><p class="studio-v2-library-empty" data-library-empty hidden>Aucun résultat.</p>
       </section>
@@ -46,4 +47,5 @@
     </section>
   </div>
   <%= render "retention_dialog" %>
+  <%= render "section_templates" %>
 </main>
