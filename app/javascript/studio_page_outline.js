@@ -38,6 +38,7 @@ export function outlineLabel(component, config) {
   const heading = descendants(component).find(item => /^h[1-3]$/.test(item.get("tagName")))
   const title = heading && shorten(textOf(heading))
   const block = config.pages[config.page]?.blocks?.find(item => item.id === attributes["data-studio-block"])
+  if (attributes["data-studio-custom-section"]) return title ? `Section libre : ${title}` : "Section libre"
   if (!block && tag === "section" && component.closest("[data-studio-block]")) return "Contenu de la section"
   if (classes.includes("container")) return title ? "Titre et présentation" : text ? "Zone de texte" : "Zone de contenu"
   if (block || tag === "section" || tag === "article") {

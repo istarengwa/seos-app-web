@@ -1,3 +1,5 @@
+import { normalizedFont } from "./studio_typography"
+
 export const waveSelector = ".studio-transition--wave,.site-transition,.hero-organic-cut,.page-hero-organic-cut,.public-hero-wave,.yoga-separator,.hero-wave"
 export const isWave = component => ["studio-wave", "studio-wave-svg"].includes(component?.get("type"))
 
@@ -36,10 +38,12 @@ export function installControls(editor, root) {
       const value = computed?.getPropertyValue(property) || component.getStyle()[property] || ""
       if (input.type === "color") input.value = hex(value === "rgba(0, 0, 0, 0)" || value === "transparent" ? "#ffffff" : value)
       else if (input.type === "range") input.value = property === "opacity" ? Math.round((Number.isFinite(parseFloat(value)) ? parseFloat(value) : 1) * 100) : parseFloat(value) || 0
+      else if (property === "font-family") input.value = Array.from(input.options).find(option => normalizedFont(option.value) === normalizedFont(component.getStyle()[property]))?.value || ""
       else input.value = value
       const output = input.closest("label")?.querySelector("output")
       if (output) output.textContent = input.value + (property === "opacity" ? " %" : " px")
     })
+    root.querySelector("[data-simple-font-size]").value = Math.round(parseFloat(computed?.fontSize) || 18)
     root.querySelector("[data-wave-controls]").hidden = !isWave(component)
     if (isWave(component)) {
       const attributes = component.getAttributes()
@@ -55,20 +59,31 @@ export function installControls(editor, root) {
     root.querySelectorAll("[data-studio-flip]").forEach(button => button.setAttribute("aria-pressed", String(component.getAttributes()[`data-studio-flip-${button.dataset.studioFlip}`] === "true")))
   }
   editor.on("component:selected", synchronize)
-  root.querySelectorAll("[data-simple-style]").forEach(input => input.addEventListener("input", () => {
+  root.querySelectorAll("[data-simple-style]").forEach(input => input.addEventListener(input.tagName === "SELECT" ? "change" : "input", () => {
     const component = selected()
-    if (!component || !input.value) return
+    if (!component) return
     const property = input.dataset.simpleStyle
+    if (!input.value) { component.removeStyle(property); synchronize(component); return }
     const value = input.type === "range" ? property === "opacity" ? String(Number(input.value) / 100) : input.value + "px" : input.value
     const styles = { [property]: value }
+    if (property === "color") component.removeAttributes("data-studio-inherited-color")
     if (property === "background-color") {
       styles["--section-bg"] = value
       styles["background-image"] = "none"
     }
     component.addStyle(styles)
+    if (property === "font-size") root.querySelector("[data-simple-font-size]").value = parseFloat(value)
     const output = input.closest("label")?.querySelector("output")
     if (output) output.textContent = input.value + (property === "opacity" ? " %" : " px")
   }))
+  root.querySelector("[data-simple-font-size]").addEventListener("input", event => {
+    const component = selected()
+    const input = event.target
+    if (!component || !input.value || !input.checkValidity()) return
+    component.addStyle({ "font-size": `${Number(input.value)}px` })
+    const preset = root.querySelector('[data-simple-style="font-size"]')
+    preset.value = Array.from(preset.options).find(option => option.value === `${Number(input.value)}px`)?.value || ""
+  })
   root.querySelectorAll("[data-studio-flip]").forEach(button => button.addEventListener("click", () => {
     const component = selected()
     if (!component) return

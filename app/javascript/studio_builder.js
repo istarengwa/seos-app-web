@@ -6,6 +6,8 @@ import { registerWave, installControls, waveSelector, isWave } from "./studio_ed
 import { installLegalEditor } from "./studio_legal_editor"
 import { installRetention } from "./studio_retention"
 import { outlineOptions, outlineLabel, installPageOutline } from "./studio_page_outline"
+import { registerCustomSection, customSectionHtml, customSectionCanvasCss, insertionTarget, installSectionControls } from "./studio_section_controls"
+import { installSiteTypography } from "./studio_typography"
 
 const root = document.querySelector("[data-studio-builder]")
 
@@ -57,6 +59,7 @@ if (root) {
     ["divider", "Séparateur", "<hr>", "Éléments"],
     ["spacer", "Espace", '<div style="min-height:80px"></div>', "Éléments"],
     ["container", "Conteneur", '<div class="container" style="min-height:120px;padding:32px"></div>', "Mise en page"],
+    ["section", "Section libre", customSectionHtml, "Mise en page"],
     ["columns", "2 colonnes", '<div class="studio-grid-2"><div style="min-height:120px;padding:24px"></div><div style="min-height:120px;padding:24px"></div></div>', "Mise en page"],
     ["columns3", "3 colonnes", '<div class="studio-grid-3"><div style="min-height:120px;padding:24px"></div><div style="min-height:120px;padding:24px"></div><div style="min-height:120px;padding:24px"></div></div>', "Mise en page"],
     ["stack", "Pile verticale", '<div class="studio-stack"><div style="min-height:80px;padding:24px"></div><div style="min-height:80px;padding:24px"></div></div>', "Mise en page"],
@@ -79,7 +82,7 @@ if (root) {
     noticeOnUnload: false,
     telemetry: false,
     i18n: { locale: "fr", localeFallback: "fr", messages: { fr: french } },
-    canvasCss: `${waveSelector}{pointer-events:auto!important;cursor:pointer}.studio-wave-selection{outline:2px solid #087b91!important}`,
+    canvasCss: `${waveSelector}{pointer-events:auto!important;cursor:pointer}.studio-wave-selection{outline:2px solid #087b91!important}${customSectionCanvasCss}`,
 
     cssIcons: "",
     components: config.initialHtml,
@@ -108,6 +111,7 @@ if (root) {
     panels: { defaults: [] },
     plugins: [instance => {
       registerWave(instance)
+      registerCustomSection(instance)
       instance.DomComponents.addType("studio-page", {
         isComponent: element => element.hasAttribute?.("data-studio-page"),
         model: { defaults: { selectable: false, hoverable: false, draggable: false, removable: false, copyable: false } }
@@ -184,7 +188,7 @@ if (root) {
     const html = new DOMParser().parseFromString(editor.getHtml(), "text/html")
     html.querySelectorAll("[data-studio-chrome]").forEach(node => node.remove())
     html.querySelectorAll("[id]").forEach(node => { if (/^i[a-z0-9]+$/.test(node.id) && !originalIds.has(node.id)) node.removeAttribute("id") })
-    return JSON.stringify([html.body.innerHTML, (editor.getCss() || "").replace(/[^{}]+\{\s*\}/g, ""), config.settings.legal_documents || {}])
+    return JSON.stringify([html.body.innerHTML, (editor.getCss() || "").replace(/[^{}]+\{\s*\}/g, ""), config.settings.legal_documents || {}, config.settings.tokens || {}])
   }
   const refreshDirty = () => {
     if (!ready) return
@@ -198,6 +202,8 @@ if (root) {
     dirtyFrame = requestAnimationFrame(refreshDirty)
   })
   installControls(editor, root)
+  installSectionControls(editor, root)
+  installSiteTypography(editor, root, config, refreshDirty)
   installLegalEditor(root, config, editor, refreshDirty)
   const featureBinding = root.querySelector("[data-studio-feature-binding]")
   Object.entries(config.featureBindings).forEach(([key, label]) => featureBinding.add(new Option(label, key)))
@@ -253,10 +259,14 @@ if (root) {
     const blockElement = button.closest(".gjs-block")
     const block = editor.BlockManager.get(blockElement?.dataset.blockId)
     if (!block) return
-    const container = editor.getWrapper().find("[data-studio-page] .page")[0] || editor.getWrapper().find("[data-studio-page]")[0] || editor.getWrapper()
+    const container = insertionTarget(editor, blockElement.dataset.libraryKind === "section" || blockElement.dataset.blockId === "seos-section", block.get("content"))
     const added = container.append(block.get("content"))
     const selected = Array.isArray(added) ? added[0] : added
     if (selected) editor.select(selected)
+  })
+  root.querySelector("[data-studio-new-section]").addEventListener("click", () => {
+    const section = insertionTarget(editor, true).append(customSectionHtml)[0]
+    if (section) editor.select(section)
   })
 
   const pages = root.querySelector("[data-studio-pages]")
@@ -297,8 +307,10 @@ if (root) {
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || "Impossible d’enregistrer")
       const pendingLegalDocuments = config.settings.legal_documents
+      const pendingTokens = config.settings.tokens
       config.digest = result.digest; config.save = result.save; config.review = result.review; config.settings = settings
       config.settings.legal_documents = pendingLegalDocuments
+      config.settings.tokens = pendingTokens
       baseline = savedSnapshot; refreshDirty(); if (!dirty) status.textContent = "Modifications enregistrées"
       window.history.replaceState({}, "", result.url + `?page=${encodeURIComponent(config.page)}`)
       return result

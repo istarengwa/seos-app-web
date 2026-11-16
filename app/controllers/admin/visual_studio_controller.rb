@@ -28,6 +28,8 @@ module Admin
       published_legal_documents = StudioLegalDocuments.for_editor
       @builder_data = {
         settings: editable_settings,
+        themeCss: @source.css,
+        defaultFonts: StudioVersion::DEFAULT_FONTS,
         legalDocuments: legal_documents,
         legalDocumentHtml: legal_documents.transform_values { |fields| helpers.legal_rich_text(fields["body"]).to_s },
         publishedLegalDocuments: published_legal_documents,

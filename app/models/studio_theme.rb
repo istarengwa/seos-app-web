@@ -23,7 +23,7 @@ class StudioTheme
       rules << "@keyframes seos-wave{from{translate:0 0}to{translate:0 var(--wave-amplitude,#{amplitude})}}"
     end
     rules << ".maquette-surface.maquette-surface{font-family:var(--font-body)}" if tokens.key?("font-body")
-    rules << ".maquette-surface :is(h1,h2,h3){font-family:var(--font-heading)}" if tokens.key?("font-heading")
+    rules << "h1,h2,h3,h4,h5,h6,.maquette-surface :is(h1,h2,h3,h4,h5,h6){font-family:var(--font-heading)}" if tokens.key?("font-heading")
     rules << "@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}"
     rules.join
   end

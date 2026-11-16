@@ -1,0 +1,14 @@
+<section class="studio-v2-panel" data-studio-panel="theme" hidden>
+  <div class="studio-v2-panel-heading"><span>Pour toutes les pages</span><h2>Style du site</h2></div>
+  <p class="studio-v2-panel-help">Ces polices s’appliquent à tout le site. Les choix faits sur un élément restent prioritaires.</p>
+  <div class="studio-simple-controls">
+    <fieldset><legend>Polices du site</legend>
+      <% { "font-body" => "Police des textes du site", "font-heading" => "Police des titres du site" }.each do |key, label| %>
+        <label><%= label %><select data-site-font="<%= key %>"><%= options_for_select(StudioVersion::FONTS, @source.tokens.fetch(key, StudioVersion::DEFAULT_FONTS.fetch(key))) %></select></label>
+      <% end %>
+      <p class="studio-control-help">DM Sans et Playfair Display sont intégrées au site. Les autres polices utilisent celles disponibles sur l’appareil.</p>
+    </fieldset>
+  </div>
+  <div class="studio-font-preview"><strong data-site-font-preview="font-heading">Votre prochaine belle rencontre.</strong><p data-site-font-preview="font-body">Un aperçu des textes de votre site, pour choisir une police agréable à lire.</p></div>
+  <p class="studio-v2-panel-help">L’aperçu se met à jour immédiatement. Enregistrez, puis publiez pour appliquer vos choix au site.</p>
+</section>
