@@ -9,7 +9,13 @@ class User < ApplicationRecord
     :confirmable, :lockable, :timeoutable, :omniauthable, omniauth_providers: [ :google_oauth2 ]
 
   enum :role, { member: "member", admin: "admin", super_admin: "super_admin" }, validate: true
-  enum :status, { pending: "pending", active: "active", suspended: "suspended", anonymized: "anonymized" }, validate: true
+  enum :status, { pending: "pending", active: "active", suspended: "suspended", closing: "closing", anonymized: "anonymized" }, validate: true
+
+  has_many :account_closures, dependent: :restrict_with_exception
+
+  def pending_account_closure = account_closures.pending.first
+
+  validate :preserve_pending_closure
 
   has_many :login_sessions, dependent: :restrict_with_exception
   has_many :admin_permission_grants, dependent: :restrict_with_exception
@@ -21,11 +27,11 @@ class User < ApplicationRecord
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   def active_for_authentication?
-    super && active? && !LoginBlock.blocked?(email)
+    super && active? && !pending_account_closure && !LoginBlock.blocked?(email)
   end
 
   def inactive_message
-    suspended? || anonymized? ? :inactive : super
+    suspended? || closing? || anonymized? ? :inactive : super
   end
 
   ADMIN_CORE_PERMISSIONS = %w[listings.moderate organizations.read organizations.manage].freeze
@@ -48,6 +54,12 @@ class User < ApplicationRecord
   end
 
   private
+
+  def preserve_pending_closure
+    if will_save_change_to_status? && !%w[closing suspended].include?(status) && pending_account_closure
+      errors.add(:status, "ne peut pas changer sans annuler la suppression programmée")
+    end
+  end
 
   def revoke_sessions_after_password_change
     return unless saved_change_to_encrypted_password?

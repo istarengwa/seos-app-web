@@ -67,6 +67,18 @@ Ces comptes sont actifs et confirmés. Le jeu local comprend aussi des profils, 
 
 Les échanges peuvent se faire sous forme de don, de troc ou de Points Services. Les transferts de points accompagnent la confirmation de l’échange ; les récompenses et les ajustements sont enregistrés dans le portefeuille. Le parrainage actuel utilise un lien personnel permanent, accessible depuis l’espace Confiance.
 
+### Supprimer ou récupérer son compte
+
+Dans **Mon compte → Réglages → Supprimer mon compte** (également accessible depuis le tableau de bord et **Compte & sécurité**), le membre confirme son mot de passe et sa demande. Le compte est immédiatement désactivé, ses sessions sont révoquées, ses annonces et son profil sont retirés de la vue publique. Ses échanges et conversations sont mis en pause. Ses données restent conservées pendant **15 jours**.
+
+Pendant ce délai, une connexion avec ses identifiants habituels ou son identité Google déjà liée ouvre uniquement l’écran de récupération, qui affiche la date limite. Le bouton **Annuler la suppression et récupérer mon compte** restaure l’accès sans effacer ses données ni sa progression. Les dates d’expiration habituelles et les décisions de modération continuent de s’appliquer. Le dernier super administrateur et le propriétaire unique d’une association doivent d’abord transférer cette responsabilité.
+
+À l’échéance, la récupération est définitivement refusée. `AccountErasureJob` efface les identifiants, coordonnées, contenus personnels, messages envoyés, fichiers, preuves et exports du membre. Le compte devient un enregistrement technique sans identité, affiché comme **Ancien membre**. Les écritures et soldes PS, les transferts déjà effectués, les positions et liens des chaînes sont conservés ; aucun point n’est retiré aux autres membres. Les contenus propres aux autres participants et aux associations ne sont pas supprimés.
+
+En production, Solid Queue conserve le travail différé et `AccountClosureMaintenanceJob` recherche toutes les 15 minutes les suppressions arrivées à échéance, y compris après une interruption du worker. Les traitements sont réessayés en cas d’échec et une ancienne tâche ne peut pas effacer un compte récupéré. Le service `jobs` doit rester actif. En développement, les tâches différées de l’adaptateur asynchrone ne survivent pas à un redémarrage ; pour traiter les échéances locales, utiliser `bin/rails runner 'AccountClosure.due.find_each { |closure| Accounts::Closure.erase!(closure: closure) }'`.
+
+L’effacement concerne la base et le stockage actifs de l’application. Les sauvegardes externes et les e-mails déjà reçus restent soumis à leur propre conservation. Une restauration de sauvegarde doit réappliquer les demandes de suppression intervenues depuis sa création avant la remise en ligne ; elle ne doit jamais rouvrir un compte dont le délai de récupération est terminé.
+
 ### Gérer la plateforme
 
 La **Vue d’ensemble** de l’administration comporte les onglets **Activité**, **Outils de gestion**, **Accès des membres**, **Demandes de données** et **Journal d’audit**, selon les permissions du compte. Les accès des membres sont réservés aux super administrateurs : suspension groupée avec prévisualisation et seconde confirmation, ou blocage temporaire d’une adresse e-mail. Les champs indiquent les formats attendus avec des exemples.
@@ -183,7 +195,7 @@ Le [`docker-compose.yml`](docker-compose.yml) construit le code du dépôt et re
 | `web` | Rails/Puma derrière Thruster, port interne 80 |
 | `jobs` | Solid Queue, traitement asynchrone et tâches planifiées |
 
-Solid Cache et Solid Cable utilisent PostgreSQL. Les services et dépendances actuels ne nécessitent ni Redis ni Sidekiq. Le worker charge les tâches de `config/recurring.yml` : confidentialité, points, confiance, expiration des annonces et nettoyage des tâches terminées. Ne pas activer un second worker Solid Queue dans Puma avec cette configuration.
+Solid Cache et Solid Cable utilisent PostgreSQL. Les services et dépendances actuels ne nécessitent ni Redis ni Sidekiq. Le worker charge les tâches de `config/recurring.yml` : suppression des comptes après 15 jours, confidentialité, points, confiance, expiration des annonces et nettoyage des tâches terminées. Ne pas activer un second worker Solid Queue dans Puma avec cette configuration.
 
 ### Préparer les variables
 
@@ -236,7 +248,7 @@ docker compose exec jobs bin/rails runner 'p SolidQueue::Process.pluck(:kind, :l
 docker compose exec jobs bin/rails runner 'p SolidQueue::RecurringTask.pluck(:key)'
 ```
 
-Vérifier PostgreSQL, une réponse HTTP 200, des processus actifs et les cinq tâches récurrentes, puis une inscription avec confirmation et un parcours de sauvegarde/publication V2. L’initialisation vise une nouvelle production PostgreSQL ; aucune ancienne base SQLite n’est importée automatiquement.
+Vérifier PostgreSQL, une réponse HTTP 200, des processus actifs et les six tâches récurrentes, puis une inscription avec confirmation et un parcours de sauvegarde/publication V2. L’initialisation vise une nouvelle production PostgreSQL ; aucune ancienne base SQLite n’est importée automatiquement.
 
 ### Persistance et sauvegardes
 

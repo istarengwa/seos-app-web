@@ -1,5 +1,6 @@
 module Users
   class OmniauthCallbacksController < Devise::OmniauthCallbacksController
+    include AccountRecoveryAccess
     before_action :private_response
     def google_oauth2
       raise ActiveRecord::RecordNotFound unless AppFeatures.enabled?("google_login")
@@ -7,7 +8,11 @@ module Users
       if current_user
         return require_recent_authentication unless current_login_session&.recently_authenticated?
       end
-      user = GoogleIdentity.resolve!(auth: request.env["omniauth.auth"], user: current_user)
+      user = GoogleIdentity.resolve!(auth: request.env["omniauth.auth"], user: current_user, allow_recovery: true)
+      if (closure = user.pending_account_closure)&.recoverable?
+        start_account_recovery!(closure)
+        return redirect_to account_recovery_path, status: :see_other
+      end
       pending = session.to_hash.slice("organization_invitation_id", "chain_invitation_id")
       current_login_session&.revoke!
       reset_session

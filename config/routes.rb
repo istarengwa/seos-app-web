@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   get "points-services", to: "points#show", as: :points_explanation
   get "confiance", to: "trust#show", as: :trust_explanation
   get "up" => "rails/health#show", as: :rails_health_check
+  resource :account_recovery, path: "auth/recuperation-compte", only: [ :show, :create, :update ]
 
   get "temoignages", to: "testimonials#index", as: :testimonials
   get "chaines/invitation", to: "chain_invitations#show", as: :chain_invitation
@@ -42,6 +43,7 @@ Rails.application.routes.draw do
   end
 
   namespace :account, path: "compte" do
+    resource :closure, path: "suppression", only: [ :show, :create ]
     resource :privacy, path: "confidentialite", controller: "privacy", only: [ :show, :create ] do
       get :download
     end

@@ -10,3 +10,8 @@
 <% end %>
 <%= link_to "Retour à mon compte", account_root_path %>
 </div>
+<section class="card account-closure-entry">
+  <h2>Supprimer mon compte</h2>
+  <p>Vous disposez de 15 jours pour changer d’avis avant l’effacement définitif de vos données personnelles.</p>
+  <%= link_to "Supprimer mon compte", account_closure_path, class: "btn btn-outline" %>
+</section>

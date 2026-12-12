@@ -1,0 +1,25 @@
+<% content_for :title, "Supprimer mon compte" %>
+<%= account_page_heading "Supprimer mon compte", eyebrow: "Vos données, votre choix" %>
+<section class="card account-closure" aria-labelledby="closure-heading">
+  <span class="account-closure-badge">15 jours pour changer d’avis</span>
+  <h2 id="closure-heading">Prenez le temps de décider.</h2>
+  <p>La suppression se déroule en deux étapes. Vous pouvez retrouver votre compte pendant le délai de récupération, sans perdre vos données ni votre progression.</p>
+  <ol class="account-closure-steps">
+    <li><strong>Dès votre confirmation</strong><p>Votre compte est désactivé et vos sessions sont fermées. Votre profil et vos annonces ne sont plus visibles au public. Vos données restent conservées pendant 15 jours.</p></li>
+    <li><strong>Pendant les 15 jours</strong><p>Reconnectez-vous avec vos identifiants habituels, puis choisissez « Annuler la suppression et récupérer mon compte ». Votre profil, vos annonces, vos PS, vos quêtes et vos chaînes sont conservés, avec leur état d’avancement.</p></li>
+    <li><strong>À l’issue des 15 jours</strong><p>La suppression devient irréversible. Vos identifiants, coordonnées, photos, contenus personnels et messages que vous avez envoyés sont effacés. Votre compte et vos données personnelles ne pourront plus être récupérés.</p></li>
+  </ol>
+  <aside class="account-closure-note" aria-label="Historique partagé">
+    <strong>L’entraide que vous avez apportée reste.</strong>
+    <p>Les PS déjà transférés aux autres membres et vos maillons de chaîne ne sont pas supprimés. Seules des traces techniques anonymes sont conservées pour maintenir l’historique des échanges, sous le nom « Ancien membre ».</p>
+  </aside>
+  <p>Si vous gérez seul une association ou êtes le dernier super administrateur, transférez d’abord cette responsabilité à un autre membre actif.</p>
+  <%= form_with url: account_closure_path, class: "account-closure-form" do |form| %>
+    <%= render "shared/form_field", form: form, attribute: :current_password, label: "Votre mot de passe actuel", kind: :password_field, options: { autocomplete: "current-password", required: true } %>
+    <label class="account-closure-confirmation"><%= form.check_box :confirmation, required: true %><span>J’ai compris que je dispose de 15 jours pour annuler et que la suppression de mes données personnelles sera ensuite définitive.</span></label>
+    <div class="account-closure-actions">
+      <%= form.submit "Programmer la suppression de mon compte", class: "btn btn-deep", data: { turbo_submits_with: "Programmation…" } %>
+      <%= link_to "Garder mon compte", account_root_path, class: "btn btn-outline" %>
+    </div>
+  <% end %>
+</section>

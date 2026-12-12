@@ -18,6 +18,9 @@ class Exchanges
     raise Pundit::NotAuthorizedError unless request.participant?(actor)
     request.with_lock do
       side = request.side(actor)
+      if !%w[cancel dispute revoke].include?(action) && !participants_active?(request)
+        raise Invalid, "Un participant n’est plus actif. Cet échange est en pause."
+      end
       raise Invalid, "Cette demande a expiré" if request.current_status == "expired"
       case action
       when "accept", "decline"
@@ -96,6 +99,7 @@ class Exchanges
   def self.message!(request:, actor:, body:, key:, upload: nil)
     raise Pundit::NotAuthorizedError unless request.participant?(actor)
     request.with_lock do
+      raise Invalid, "Un participant n’est plus actif. Cette conversation est en pause." unless participants_active?(request)
       raise Invalid, "La conversation est bloquée" if request.blocked?
       raise Invalid, "La conversation est fermée" if %w[cancelled declined expired].include?(request.current_status)
       existing = Message.find_by(sender: actor, delivery_key: key)
@@ -117,5 +121,9 @@ class Exchanges
   def self.require_status!(request, *statuses)
     raise Invalid, "Cette action n’est plus disponible" unless statuses.include?(request.status)
   end
+  def self.participants_active?(request)
+    User.where(id: [ request.requester_id, request.provider_id ], status: :active).where.not(confirmed_at: nil).count == 2
+  end
+  private_class_method :participants_active?
   private_class_method :require_status!
 end
