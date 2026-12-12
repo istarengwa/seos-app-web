@@ -12,10 +12,14 @@ module Users
       end
       organization_invitation_id = session[:organization_invitation_id]
       invitation_id = session[:chain_invitation_id]
-      reset_session
-      session[:organization_invitation_id] = organization_invitation_id if organization_invitation_id.is_a?(Integer)
-      session[:chain_invitation_id] = invitation_id if invitation_id.is_a?(Integer)
       super do |user|
+        # A failed login recalls #new with the original CSRF token. Rotate the
+        # session only after authentication succeeds, then restore Warden's login.
+        reset_session
+        sign_in(resource_name, user, force: true)
+        set_flash_message!(:notice, :signed_in)
+        session[:organization_invitation_id] = organization_invitation_id if organization_invitation_id.is_a?(Integer)
+        session[:chain_invitation_id] = invitation_id if invitation_id.is_a?(Integer)
         _record, token = LoginSession.issue!(user: user, user_agent: request.user_agent)
         session[:login_token] = token
       end
