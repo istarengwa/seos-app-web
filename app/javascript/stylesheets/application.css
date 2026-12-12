@@ -10,6 +10,7 @@
 @import "./components/site_editor.css";
 @import "./components/quests.css";
 @import "./components/catalogue.css";
+@import "./components/listings.css";
 @import "./components/listing_wizard.css";
 @import "./components/account_dashboard.css";
 @import "./components/account_closure.css";
