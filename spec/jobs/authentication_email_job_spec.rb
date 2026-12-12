@@ -43,32 +43,39 @@ RSpec.describe AuthenticationEmailJob, type: :job do
     end
   end
 
-  it "réessaie une panne OAuth sans créer d’envoi incertain et sans journaliser les jetons" do
-    user = create(:user)
-    token = user.send_reset_password_instructions
-    clear_enqueued_jobs
-    allow(ENV).to receive(:fetch).and_call_original
-    %w[GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN].each { |key| allow(ENV).to receive(:fetch).with(key).and_return("test") }
-    stub_request(:post, "https://oauth2.googleapis.com/token").to_return(status: 400, body: { error: "invalid_grant", error_description: "SECRET" }.to_json)
-    ActionMailer::Base.delivery_method = :gmail
+  context "avec le SMTP Gmail" do
+    let(:smtp) { instance_double(Net::SMTP) }
 
-    expect { described_class.perform_now(user, "reset_password_instructions", token, {}) }.to have_enqueued_job(described_class)
-    expect(MailDelivery.count).to eq(0)
-    expect(described_class.log_arguments).to be(false)
-  end
+    before do
+      ActionMailer::Base.delivery_method = :gmail_smtp
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with("GMAIL_APP_PASSWORD").and_return("abcd efgh ijkl mnop")
+      allow(ENV).to receive(:[]).with("GMAIL_SMTP_USER").and_return("sender@example.test")
+      allow(Net::SMTP).to receive(:new).and_return(smtp)
+      allow(smtp).to receive(:open_timeout=)
+      allow(smtp).to receive(:read_timeout=)
+      allow(smtp).to receive(:start).and_yield(smtp)
+    end
 
-  it "garde le même identifiant lors d’une reprise sans envoyer deux e-mails" do
-    user = create(:user)
-    token = user.send_reset_password_instructions
-    allow(ENV).to receive(:fetch).and_call_original
-    %w[GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN].each { |key| allow(ENV).to receive(:fetch).with(key).and_return("test") }
-    stub_request(:post, "https://oauth2.googleapis.com/token").to_return(body: { access_token: "test" }.to_json)
-    send_stub = stub_request(:post, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send").to_return(body: { id: "sent" }.to_json)
-    ActionMailer::Base.delivery_method = :gmail
+    it "réessaie une panne de connexion sans créer d’envoi incertain ni journaliser les jetons" do
+      user = create(:user)
+      token = user.send_reset_password_instructions
+      clear_enqueued_jobs
+      allow(smtp).to receive(:start).and_raise(Net::OpenTimeout)
 
-    job = described_class.new(user, "reset_password_instructions", token, {})
-    2.times { job.perform_now }
-    expect(send_stub).to have_been_requested.once
-    expect(MailDelivery.last.message_id).to start_with("auth-#{job.job_id}@")
+      expect { described_class.perform_now(user, "reset_password_instructions", token, {}) }.to have_enqueued_job(described_class)
+      expect(MailDelivery.count).to eq(0)
+      expect(described_class.log_arguments).to be(false)
+    end
+
+    it "garde le même identifiant lors d’une reprise sans envoyer deux e-mails" do
+      user = create(:user)
+      token = user.send_reset_password_instructions
+      expect(smtp).to receive(:send_message).with(include(token), anything, [ user.email ]).once
+
+      job = described_class.new(user, "reset_password_instructions", token, {})
+      2.times { job.perform_now }
+      expect(MailDelivery.sole.message_id).to start_with("auth-#{job.job_id}@")
+    end
   end
 end

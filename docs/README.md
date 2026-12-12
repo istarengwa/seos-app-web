@@ -43,7 +43,7 @@ Ce dossier transforme la maquette et les user stories existantes en une base de 
 - RSpec est la suite canonique de toutes les features, y compris autorisations, concurrence, JavaScript et non-régression visuelle.
 - Une seule commande `yarn build` doit produire les sorties JavaScript et CSS de l'application.
 - Toutes les annonces actives et sûres alimentent le SEO/GEO via URL canonique, sitemap et JSON-LD Schema.org généré, sans donnée privée.
-- Lancement France/français ; Devise, Gmail API, Google OmniAuth, Geocoder/Leaflet et vidéo interne retenus ; analytics tiers désactivés.
+- Lancement France/français ; Devise, SMTP Gmail, Google OmniAuth, Geocoder/Leaflet et vidéo interne retenus ; analytics tiers désactivés.
 - Valorisation PS, bonus/niveaux et chaînes sont versionnés par le super-admin ; chaîne illimitée par défaut.
 - Le visiteur contacte uniquement l'équipe ; la blacklist catégories est administrable ; Stripe reste dormant et totalement séparé des PS.
 - Aucune conservation globale de données personnelles « à vie » : une politique par finalité doit être juridiquement validée.

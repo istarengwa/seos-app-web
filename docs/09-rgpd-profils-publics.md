@@ -256,7 +256,7 @@ La stratégie détaillée figure dans [`13-strategie-seo-schema-org-et-geo.md`](
 
 ## Prestataires V1 et soutien dormant
 
-- Gmail API : adresse d'envoi SEOS, credentials Google hors base, contenu minimal et reprise des erreurs ;
+- SMTP Gmail : adresse d'envoi SEOS, credentials Google hors base, contenu minimal et reprise des erreurs ;
 - login : Devise et Google OmniAuth en premier ; Facebook désactivé tant que la compatibilité n'est pas validée ;
 - géocodage/carte : Geocoder + Leaflet, fournisseur de géocodage/tuiles inscrit au registre et localisation publique minimisée ;
 - vidéo : Active Storage/HTML5 afin d'éviter un tiers par défaut ;

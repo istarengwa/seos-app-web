@@ -224,7 +224,7 @@ Le détail complet du Studio figure dans [`12-studio-ui-contenus-carte-et-separa
 - versions applicatives, migrations et état du stockage ;
 - journaux d'audit, sans donner accès aux secrets ou logs bruts contenant des données ;
 - santé, capacité et suivi des sauvegardes/restaurations.
-- intégrations : Gmail API, Devise/Google OmniAuth, Geocoder/Leaflet, vidéo Active Storage et analytics internes ;
+- intégrations : SMTP Gmail, Devise/Google OmniAuth, Geocoder/Leaflet, vidéo Active Storage et analytics internes ;
 - SEO/GEO : Search Console, sitemaps, canonical, robots, crawlers, données structurées et redirections ;
 - soutien Stripe dormant, webhooks et rapprochement visibles uniquement lorsque le module est installé, sans lien avec le registre PS.
 

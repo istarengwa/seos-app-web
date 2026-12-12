@@ -165,7 +165,7 @@ Ce séquençage réduit le risque : la comptabilité des points, les permissions
 - Active Storage pour images, vidéos et preuves ;
 - Action Text recommandé pour les articles longs du journal de bord ;
 - Solid Queue pour les e-mails, notifications et traitements médias asynchrones ;
-- Gmail API via le client Ruby Google pour l'envoi transactionnel, secrets hors base ;
+- SMTP Gmail pour l'envoi transactionnel, secrets hors base ;
 - Geocoder pour le géocodage/recherche et Leaflet pour la carte, fournisseur de tuiles configurable ;
 - vidéo HTML5 via Active Storage et analytics tiers désactivés au lancement ;
 - JSON-LD Schema.org, sitemaps et pages rendues côté serveur pour SEO/GEO ;

@@ -54,8 +54,7 @@ Rails.application.configure do
   config.solid_queue.connects_to = { database: { writing: :queue } }
 
   config.action_mailer.default_url_options = { host: ENV.fetch("SEOS_PUBLIC_HOST", "example.com"), protocol: "https" }
-  # The Gmail API delivery method is registered in config/initializers/gmail.rb.
-  config.action_mailer.delivery_method = ENV.fetch("SEOS_MAIL_DELIVERY", "gmail").to_sym
+  config.action_mailer.delivery_method = :gmail_smtp
   config.action_mailer.raise_delivery_errors = true
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to

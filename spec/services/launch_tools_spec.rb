@@ -49,37 +49,6 @@ RSpec.describe "Outils de lancement", type: :service do
     expect { GoogleIdentity.resolve!(auth: auth) }.to raise_error(Pundit::NotAuthorizedError)
     expect { GoogleIdentity.resolve!(auth: auth.merge("provider" => "fake")) }.to raise_error(Exchanges::Invalid)
   end
-  it "envoie du MIME par Gmail et réconcilie une réponse perdue sans renvoyer" do
-    %w[GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN].each { |key| allow(ENV).to receive(:fetch).with(key).and_return("test") }
-    stub_request(:post, "https://oauth2.googleapis.com/token").to_return(body: { access_token: "token" }.to_json)
-    mail = Mail.new(from: "from@example.test", to: "to@example.test", subject: "Test", body: "Bonjour", message_id: "test@seos.test")
-    send_stub = stub_request(:post, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send").to_return(body: { id: "sent-1" }.to_json)
-    delivery = SeosMail::Gmail.new
-    2.times { delivery.deliver!(mail) }
-    expect(send_stub).to have_been_requested.once
-    expect(MailDelivery.last.status).to eq("sent")
-    MailDelivery.last.update!(status: "uncertain")
-    stub_request(:get, "https://gmail.googleapis.com/gmail/v1/users/me/messages").with(query: { q: "rfc822msgid:test@seos.test" }).to_return(body: { messages: [ { id: "sent-1" } ] }.to_json)
-    delivery.deliver!(mail)
-    expect(send_stub).to have_been_requested.once
-    expect(MailDelivery.last.status).to eq("sent")
-  end
-end
-
-RSpec.describe "Défaillances Gmail", type: :service do
-  it "ne réémet pas après une erreur ambiguë et n’expose pas la réponse fournisseur" do
-    %w[GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN].each { |key| allow(ENV).to receive(:fetch).with(key).and_return("test") }
-    stub_request(:post, "https://oauth2.googleapis.com/token").to_return(body: { access_token: "token" }.to_json)
-    mail = Mail.new(from: "from@example.test", to: "to@example.test", body: "Bonjour", message_id: "ambiguous@seos.test")
-    send_stub = stub_request(:post, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send").to_return(status: 503, body: "SECRET-FOURNISSEUR")
-    expect { SeosMail::Gmail.new.deliver!(mail) }.to raise_error(SeosMail::Gmail::ProviderError, /503/)
-    expect(MailDelivery.last.status).to eq("uncertain")
-    stub_request(:get, "https://gmail.googleapis.com/gmail/v1/users/me/messages").with(query: { q: "rfc822msgid:ambiguous@seos.test" }).to_return(body: "{}")
-    expect { SeosMail::Gmail.new.deliver!(mail) }.to raise_error(SeosMail::Gmail::UncertainDelivery)
-    expect(send_stub).to have_been_requested.once
-    stub_request(:post, "https://oauth2.googleapis.com/token").to_return(body: "invalid json")
-    expect { SeosMail::Gmail.new.deliver!(mail) }.to raise_error(SeosMail::Gmail::ProviderError)
-  end
 end
 
 RSpec.describe "Reset éditorial", type: :service do

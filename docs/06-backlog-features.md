@@ -29,7 +29,7 @@ Les priorités organisent la livraison, elles ne définissent pas ce qui sera ou
 | P2 | Connexion Facebook dormante | Flag off jusqu'à validation de compatibilité/maintenance du provider |
 | P0 | Autorisation | Rôles membre/admin/super-admin et permissions testées serveur |
 | P0 | Profil privé/public | Profil de service visible aux visiteurs avec annonces/Trust Score, données privées séparées |
-| P0 | E-mail transactionnel Gmail API | Client Ruby Google, Action Mailer, secrets hors base, retries et idempotence |
+| P0 | E-mail transactionnel SMTP Gmail | STARTTLS, Action Mailer, secrets hors base, retries et idempotence |
 | P0 | Active Storage | Upload sécurisé, limites, variantes et purge contrôlée |
 | P0 | Journal d'audit | Actions administratives et ajustements sensibles traçables |
 | P0 | Socle du panneau admin | Namespace, layout, permissions, recherche, pagination et masquage des données |
