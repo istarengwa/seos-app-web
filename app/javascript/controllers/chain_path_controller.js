@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
+let nextChainId = 0
+
 // One connection per gap, anchored to both cards as they breathe independently.
 export default class extends Controller {
   connect() {
@@ -7,8 +9,17 @@ export default class extends Controller {
     this.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
     this.svg.classList.add("chain-connections")
     this.svg.setAttribute("aria-hidden", "true")
+    const markerId = `chain-relay-arrow-${++nextChainId}`
+    const definitions = document.createElementNS(this.svg.namespaceURI, "defs")
+    const marker = document.createElementNS(this.svg.namespaceURI, "marker")
+    Object.entries({ id: markerId, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "10", markerHeight: "10", markerUnits: "userSpaceOnUse", orient: "auto" }).forEach(([key, value]) => marker.setAttribute(key, value))
+    const arrow = document.createElementNS(this.svg.namespaceURI, "polygon")
+    arrow.setAttribute("points", "1,1 9,5 1,9")
+    arrow.setAttribute("fill", "var(--gold)")
+    marker.append(arrow); definitions.append(marker); this.svg.append(definitions)
     this.paths = this.cards.slice(1).map(() => {
       const path = document.createElementNS(this.svg.namespaceURI, "path")
+      path.setAttribute("marker-end", `url(#${markerId})`)
       this.svg.append(path)
       return path
     })
