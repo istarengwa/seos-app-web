@@ -67,11 +67,29 @@ Ces comptes sont actifs et confirmés. Le jeu local comprend aussi des profils, 
 
 Les échanges peuvent se faire sous forme de don, de troc ou de Points Services. Les transferts de points accompagnent la confirmation de l’échange ; les récompenses et les ajustements sont enregistrés dans le portefeuille. Le parrainage actuel utilise un lien personnel permanent, accessible depuis l’espace Confiance.
 
+### Supprimer ou récupérer son compte
+
+Dans **Mon compte → Réglages → Supprimer mon compte** (également accessible depuis le tableau de bord et **Compte & sécurité**), le membre confirme son mot de passe et sa demande. Le compte est immédiatement désactivé, ses sessions sont révoquées, ses annonces et son profil sont retirés de la vue publique. Ses échanges et conversations sont mis en pause. Ses données restent conservées pendant **15 jours**.
+
+Pendant ce délai, une connexion avec ses identifiants habituels ou son identité Google déjà liée ouvre uniquement l’écran de récupération, qui affiche la date limite. Le bouton **Annuler la suppression et récupérer mon compte** restaure l’accès sans effacer ses données ni sa progression. Les dates d’expiration habituelles et les décisions de modération continuent de s’appliquer. Le dernier super administrateur et le propriétaire unique d’une association doivent d’abord transférer cette responsabilité.
+
+À l’échéance, la récupération est définitivement refusée. `AccountErasureJob` efface les identifiants, coordonnées, contenus personnels, messages envoyés, fichiers, preuves et exports du membre. Le compte devient un enregistrement technique sans identité, affiché comme **Ancien membre**. Les écritures et soldes PS, les transferts déjà effectués, les positions et liens des chaînes sont conservés ; aucun point n’est retiré aux autres membres. Les contenus propres aux autres participants et aux associations ne sont pas supprimés.
+
+En production, Solid Queue conserve le travail différé et `AccountClosureMaintenanceJob` recherche toutes les 15 minutes les suppressions arrivées à échéance, y compris après une interruption du worker. Les traitements sont réessayés en cas d’échec et une ancienne tâche ne peut pas effacer un compte récupéré. Le service `jobs` doit rester actif. En développement, les tâches différées de l’adaptateur asynchrone ne survivent pas à un redémarrage ; pour traiter les échéances locales, utiliser `bin/rails runner 'AccountClosure.due.find_each { |closure| Accounts::Closure.erase!(closure: closure) }'`.
+
+L’effacement concerne la base et le stockage actifs de l’application. Les sauvegardes externes et les e-mails déjà reçus restent soumis à leur propre conservation. Une restauration de sauvegarde doit réappliquer les demandes de suppression intervenues depuis sa création avant la remise en ligne ; elle ne doit jamais rouvrir un compte dont le délai de récupération est terminé.
+
 ### Gérer la plateforme
 
 La **Vue d’ensemble** de l’administration comporte les onglets **Activité**, **Outils de gestion**, **Accès des membres**, **Demandes de données** et **Journal d’audit**, selon les permissions du compte. Les accès des membres sont réservés aux super administrateurs : suspension groupée avec prévisualisation et seconde confirmation, ou blocage temporaire d’une adresse e-mail. Les champs indiquent les formats attendus avec des exemples.
 
 Les moteurs de recherche et robots d’IA peuvent parcourir les pages publiques par défaut. Cette configuration est définie dans le code ; les espaces privés et les aperçus administratifs restent exclus.
+
+**Conversations privées**, réservé au super administrateur, permet de retrouver les échanges entre membres et les conversations de candidature aux missions. Le contenu reste masqué jusqu’à une consultation avec motif, journalisée et valable 15 minutes. Les pièces jointes suivent le même contrôle. La lecture ne marque aucun message comme lu. Dans les échanges entre membres, un message peut être masqué ou restauré avec un motif sans effacer son contenu original. La fiche du membre donne accès à ses conversations et aux actions de suspension existantes. Les administrateurs ordinaires conservent l’accès lié à un signalement ouvert.
+
+**Règles des Points Services**, également réservé au super administrateur, propose deux rubriques : récompenses et plafonds, puis barème indicatif des services. Une nouvelle version est simulée avant confirmation ; elle peut s’appliquer dès publication ou à une date future. L’historique, les montants déjà crédités et les accords existants sont conservés. Le montant du parrainage suit désormais le barème applicable, y compris dans les informations affichées aux membres.
+
+Les nouveaux prix de services et accords se choisissent par multiples de **10 PS**. Une demande d’aide en PS doit être couverte par le solde de son auteur ; si celui-ci baisse, l’annonce est masquée du catalogue jusqu’à ce que le budget soit à nouveau suffisant. Une offre de service peut être publiée sans solde : c’est la personne qui demande ce service qui doit disposer des PS. Les contrôles sont répétés à la prise de contact, à l’acceptation, à la négociation et aux confirmations ; le débit final reste atomique. Les anciens montants d’annonces hors de ce pas doivent être actualisés avant de redevenir disponibles ; les accords déjà enregistrés restent inchangés.
 
 ### Activer ou désactiver des fonctionnalités
 
@@ -94,6 +112,18 @@ Dans le Studio, **Avancé → Afficher avec une fonctionnalité** permet d’ass
 Les modifications deviennent publiques après cette dernière confirmation. Les contenus dynamiques, comme les annonces ou les missions, sont alimentés par l’application. Les anciennes URL d’ouverture de l’éditeur redirigent vers la V2.
 
 Les réglages courants sont présentés en français dans **Style** ; les propriétés CSS détaillées restent dans **Avancé → Réglages techniques**. Le **Plan de la page** présente les sections et leurs éléments avec des noms tirés des textes et des descriptions d’images. Dépliez une section pour sélectionner un élément, puis ouvrez **Réglages** pour le modifier ; les poignées permettent de déplacer les éléments. Les vagues existantes se sélectionnent aussi depuis ce plan : direction, courbure, hauteur, couleur et inclinaison sont réglables. Les boutons miroir retournent aussi les autres éléments. Un changement de page enregistre les modifications en cours ; une erreur d’enregistrement maintient la page ouverte.
+
+Dans **Ajouter → Créer une section libre**, partez d’une section entièrement vide. Les éléments ajoutés avec le bouton **+** de la bibliothèque sont placés dans la section libre sélectionnée ; le glisser-déposer permet aussi de choisir leur emplacement. L’indication affichée dans une section vide appartient uniquement à l’éditeur.
+
+Pour créer un **modèle de section réutilisable**, sélectionnez une section libre ou une composition existante, puis **Réglages → Modèle de section → Enregistrer comme modèle**. Donnez-lui un nom, une description facultative et, si nécessaire, une fonctionnalité associée. Le modèle conserve la composition, les textes, médias, styles, polices, vagues, animations et règles pour les différentes tailles d’écran. Les widgets métier restent alimentés par l’application.
+
+Retrouvez vos créations dans **Ajouter → Compositions → Mes modèles**, sur toutes les pages du Studio. Chaque ajout crée une copie indépendante avec ses propres styles. Le lien à une fonctionnalité masque la section lorsque ce module est désactivé, sans supprimer ses données. Pour modifier le contenu d’un modèle, ajoutez-le à une page, personnalisez sa copie, puis **Mettre à jour le modèle d’origine** dans les réglages de la section. Cela ne modifie pas les copies déjà placées. **Gérer mes modèles** permet de renommer, changer le lien à une fonctionnalité, archiver ou restaurer un modèle. La bibliothèque est privée ; les sections ajoutées suivent le processus habituel d’enregistrement et de publication.
+
+Dans **Réglages → Style → Couleurs de la section**, choisissez une couleur dans la palette ou utilisez le sélecteur libre. Le fond uni remplace les dégradés de cette section, et les vagues voisines suivent sa couleur. Le texte s’adapte pour rester lisible tant que sa couleur n’a pas été choisie manuellement. Les couleurs déjà personnalisées sur les éléments sont conservées.
+
+**Style du site** permet de choisir séparément les polices des textes et des titres pour toutes les pages, avec aperçu immédiat. Dans les réglages de chaque élément, **Police**, **Taille du texte** et **Taille précise (px)** permettent une personnalisation locale. Choisir **Police du site** rétablit la police générale pour cet élément. DM Sans et Playfair Display sont intégrées ; les autres familles dépendent des polices disponibles sur l’appareil. Ces choix restent privés jusqu’à la publication du Studio.
+
+Dans ce même panneau, les cartes **Logo · Barre de navigation** et **Logo · Pied de page** permettent de choisir une image importée ou d’importer un PNG, JPEG ou WebP de 5 Mo maximum. La transparence des nouveaux imports est conservée. Chaque logo a sa description pour les lecteurs d’écran et son bouton **Rétablir le logo SEOS**. Cliquer sur un logo dans le canevas ouvre aussi ces réglages. Les changements s’appliquent à toutes les pages après enregistrement et publication ; les images des brouillons restent privées.
 
 Pour les CGU, la confidentialité, les cookies et les mentions légales, ouvrir **Documents légaux**. Chaque document a son titre, son résumé et un texte avec boutons de mise en forme. Les textes restent privés jusqu’à la publication du Studio, qui crée des versions légales séparées et auditées. **Reprendre la version publique** remplace le brouillon local du document sélectionné par le contenu public actuel. Une publication devenue obsolète est refusée pour préserver les corrections faites entre-temps.
 
@@ -124,7 +154,13 @@ Remplacer les valeurs `REPLACE_WITH_…` avant de démarrer le Compose. Le fichi
 
 L’expéditeur doit être la boîte Gmail autorisée ou l’un de ses alias autorisés. Les identifiants `GMAIL_*` proviennent de Google OAuth. Les mêmes paramètres d’expéditeur sont utilisés pour les notifications et les mails de confirmation/réinitialisation. En développement, l’envoi reste local dans `tmp/mail/` tant que le mode Gmail n’est pas explicitement activé.
 
+Les e-mails d’authentification (confirmation, renvoi de confirmation, récupération de mot de passe) passent par `AuthenticationEmailJob`. Le service `jobs` doit fonctionner avec la même configuration Gmail que `web`. Une panne OAuth ne fait plus échouer la requête après la création du compte : l’envoi est mis en file et les erreurs réseau ou fournisseur sont réessayées jusqu’à cinq tentatives. Les jetons ne figurent pas dans les logs des tâches. Une récupération remplacée ou expirée, une confirmation déjà utilisée et un compte fermé ne reçoivent pas d’ancien lien.
+
 Le jeton Gmail doit autoriser `gmail.send` et `gmail.readonly` : le second scope permet de retrouver un message après une réponse réseau incertaine et d’éviter un double envoi. Obtenir un jeton de renouvellement OAuth avec accès hors ligne pour la boîte expéditrice. Pour la connexion des membres, déclarer séparément le callback `https://VOTRE_HOTE/auth/auth/google_oauth2/callback` dans le client OAuth Google.
+
+Pour diagnostiquer un refus OAuth depuis le terminal du conteneur `web` ou `jobs` dans Coolify, exécuter `bin/rails seos:mail:check`. Cette commande renouvelle uniquement l’autorisation : elle n’envoie aucun e-mail et n’affiche aucun secret. Un succès ne prouve pas l’envoi ni la réception d’un message. `invalid_grant` indique que le jeton de renouvellement est refusé : vérifier s’il a expiré, a été révoqué ou appartient à un autre client OAuth, puis autoriser à nouveau la boîte expéditrice et remplacer `GMAIL_REFRESH_TOKEN`. `invalid_client` demande de vérifier le couple `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET`. Le jeton doit avoir été obtenu pour ce même couple ; ceux de la connexion Google restent indépendants.
+
+Google limite à sept jours les jetons de renouvellement des applications OAuth externes restées en mode **Testing** lorsqu’elles demandent les scopes Gmail ([documentation Google](https://developers.google.com/identity/protocols/oauth2#expiration)). Vérifier le statut de publication et les exigences Google avant de renouveler un jeton de production. Après correction des variables, redémarrer `web` et `jobs`, relancer le diagnostic dans les deux conteneurs, puis renvoyer une confirmation et demander une récupération sur un compte de test pour vérifier leur réception. Un membre dont le compte a déjà été créé doit utiliser le renvoi de confirmation plutôt que recommencer l’inscription. Si Google a pu accepter un envoi mais que sa réponse est incertaine, la tâche vérifie le même identifiant de message ; elle n’effectue pas de second envoi à l’aveugle.
 
 ## Bases et initialisation
 
@@ -173,7 +209,7 @@ Le [`docker-compose.yml`](docker-compose.yml) construit le code du dépôt et re
 | `web` | Rails/Puma derrière Thruster, port interne 80 |
 | `jobs` | Solid Queue, traitement asynchrone et tâches planifiées |
 
-Solid Cache et Solid Cable utilisent PostgreSQL. Les services et dépendances actuels ne nécessitent ni Redis ni Sidekiq. Le worker charge les tâches de `config/recurring.yml` : confidentialité, points, confiance, expiration des annonces et nettoyage des tâches terminées. Ne pas activer un second worker Solid Queue dans Puma avec cette configuration.
+Solid Cache et Solid Cable utilisent PostgreSQL. Les services et dépendances actuels ne nécessitent ni Redis ni Sidekiq. Le worker charge les tâches de `config/recurring.yml` : suppression des comptes après 15 jours, confidentialité, points, confiance, expiration des annonces et nettoyage des tâches terminées. Ne pas activer un second worker Solid Queue dans Puma avec cette configuration.
 
 ### Préparer les variables
 
@@ -226,7 +262,7 @@ docker compose exec jobs bin/rails runner 'p SolidQueue::Process.pluck(:kind, :l
 docker compose exec jobs bin/rails runner 'p SolidQueue::RecurringTask.pluck(:key)'
 ```
 
-Vérifier PostgreSQL, une réponse HTTP 200, des processus actifs et les cinq tâches récurrentes, puis une inscription avec confirmation et un parcours de sauvegarde/publication V2. L’initialisation vise une nouvelle production PostgreSQL ; aucune ancienne base SQLite n’est importée automatiquement.
+Vérifier PostgreSQL, une réponse HTTP 200, des processus actifs et les six tâches récurrentes, puis une inscription avec confirmation et un parcours de sauvegarde/publication V2. L’initialisation vise une nouvelle production PostgreSQL ; aucune ancienne base SQLite n’est importée automatiquement.
 
 ### Persistance et sauvegardes
 

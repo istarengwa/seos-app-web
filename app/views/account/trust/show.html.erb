@@ -19,7 +19,7 @@
   <% else %><%= button_to "Créer mon lien de parrainage", account_trust_path, params: { operation: "issue" }, class: "btn btn-primary" %><% end %>
 <% else %><p class="account-note">Votre lien sera disponible dès que votre compte sera actif et votre e-mail confirmé.</p><% end %>
 <p><strong><%= @total %> inscriptions confirmées</strong> · <%= @qualified_count %> parrainages qualifiés</p>
-<p>La qualification des récompenses reste liée à l’activité réelle du filleul : deux partenaires distincts hors parrains. Chaque filleul qualifié via votre lien peut vous rapporter 15 PS, une seule fois par filleul. Les plafonds mensuels de Points Services s’appliquent.</p></section>
+<% referral_reward = PointRuleVersion.current("engagement")&.configuration&.fetch("referral", nil) %><p>La qualification des récompenses reste liée à l’activité réelle du filleul : deux partenaires distincts hors parrains. Chaque filleul qualifié via votre lien peut vous rapporter <%= referral_reward ? "#{referral_reward} PS" : "la récompense prévue par le barème applicable" %>, une seule fois par filleul. Les plafonds mensuels de Points Services s’appliquent.</p></section>
 <% @sponsorships.each do |referral| %>
   <div class="card"><p><%= public_name referral.referred_user %> · Parrainage n° <%= referral.id %> · <%= human_value referral.status %><%= " · qualifié — consultez la récompense dans votre portefeuille" if referral.qualified_at && referral.status == "confirmed" %></p>
   <% if referral.status == "provisional" && referral.objection_deadline_at > Time.current %>

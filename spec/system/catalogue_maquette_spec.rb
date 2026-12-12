@@ -35,7 +35,7 @@ RSpec.describe "Catalogue inspiré de la maquette", type: :system do
     fill_in "Commune", with: ""
     expect(page).to have_field("Localité", with: "")
     find("#max_points").send_keys(:home, :arrow_right)
-    expect(page).to have_css('[data-catalogue-target="pointsLabel"]', text: "5 PS")
+    expect(page).to have_css('[data-catalogue-target="pointsLabel"]', text: "10 PS")
     find("#max_points").send_keys(:end)
     expect(page).to have_css('[data-catalogue-target="pointsLabel"]', text: "Sans plafond")
     find('.catalogue-category-tree summary', text: parent.name).click

@@ -1,8 +1,18 @@
 <div class="studio-simple-controls">
-  <fieldset><legend>Couleurs</legend><div class="studio-control-row"><label>Texte<input type="color" data-simple-style="color"></label><label>Fond<input type="color" data-simple-style="background-color"></label></div></fieldset>
+  <details class="studio-section-settings" data-section-controls hidden><summary>Couleurs de la section</summary><div class="studio-section-settings-body">
+    <p class="studio-control-help" data-section-name></p>
+    <label>Palette du fond<select data-section-palette><option value="">Couleur personnalisée</option><%= options_for_select(StudioVersion::COLORS.map { |key, color| [SiteHelper::COLOR_NAMES.fetch(key), @source.tokens.fetch(key, color)] }) %></select></label>
+    <label>Fond de la section<input type="color" data-section-color="background"></label>
+    <label>Texte de la section<input type="color" data-section-color="text"></label>
+    <p class="studio-control-help">Le fond uni remplace le dégradé. Le texte s’adapte tant que vous ne choisissez pas sa couleur. Les choix faits sur un élément restent prioritaires.</p>
+    <button type="button" class="studio-section-select" data-select-section>Sélectionner toute la section</button>
+  </div></details>
+  <fieldset data-section-template-controls hidden><legend>Modèle de section</legend><p class="studio-control-help">Conservez toute la section pour la réutiliser sur d’autres pages.</p><button type="button" class="studio-section-select" data-template-save>Enregistrer comme modèle</button><button type="button" class="studio-section-select" data-template-update hidden>Mettre à jour le modèle d’origine</button></fieldset>
+  <fieldset data-element-colors><legend>Couleurs de l’élément</legend><div class="studio-control-row"><label>Texte<input type="color" data-simple-style="color"></label><label>Fond<input type="color" data-simple-style="background-color"></label></div></fieldset>
   <fieldset><legend>Typographie</legend>
-    <label>Police<select data-simple-style="font-family"><option value="">Police actuelle</option><option value="DM Sans, sans-serif">Texte SEOS</option><option value="Playfair Display, serif">Titres SEOS</option><option value="system-ui, sans-serif">Police de l’appareil</option></select></label>
-    <label>Taille du texte<select data-simple-style="font-size"><option value="">Taille actuelle</option><option value="14px">Petit</option><option value="18px">Normal</option><option value="28px">Grand</option><option value="48px">Très grand</option><option value="72px">Titre principal</option></select></label>
+    <div class="studio-control-field"><label for="studio-element-font">Police</label><select id="studio-element-font" data-simple-style="font-family"><option value="">Police du site</option><%= options_for_select(StudioVersion::FONTS) %></select></div>
+    <label>Taille du texte<select data-simple-style="font-size"><option value="">Taille de la page</option><option value="14px">Petit</option><option value="18px">Normal</option><option value="28px">Grand</option><option value="48px">Très grand</option><option value="72px">Titre principal</option></select></label>
+    <label>Taille précise (px)<input type="number" min="8" max="240" step="1" data-simple-font-size></label>
     <label>Épaisseur<select data-simple-style="font-weight"><option value="">Épaisseur actuelle</option><option value="400">Normal</option><option value="600">Mis en valeur</option><option value="800">Gras</option></select></label>
     <label>Alignement<select data-simple-style="text-align"><option value="left">À gauche</option><option value="center">Centré</option><option value="right">À droite</option><option value="justify">Justifié</option></select></label>
   </fieldset>

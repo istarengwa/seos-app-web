@@ -5,7 +5,7 @@
   <div class="admin-summary-grid">
     <article class="card"><strong><%= @listing_counts.values.sum %></strong><span>Annonces</span><% if current_user.permission?("listings.moderate") %><%= link_to "Examiner ses annonces →", admin_workbench_index_path(kind: "annonces", user_id: @user.id) %><% end %></article>
     <article class="card"><strong><%= @total %></strong><span>Avis révélés</span><a href="#member-reviews">Consulter les avis →</a></article>
-    <article class="card"><strong><%= t("statuses.#{@user.status}") %></strong><span>État du compte</span><p>Les coordonnées et les conversations privées restent masquées.</p></article>
+    <article class="card"><strong><%= t("statuses.#{@user.status}") %></strong><span>État du compte</span><% if current_user.super_admin? %><p>Les conversations se consultent avec un motif de modération.</p><%= link_to "Examiner ses conversations →", admin_conversations_path(kind: "services", user_id: @user.id) %><% else %><p>Les coordonnées et les conversations privées restent masquées.</p><% end %></article>
   </div>
   <section id="member-profile" class="card"><h2>Présentation publique</h2>
     <% if @user.profile %><p><%= @user.profile.public_city %> · Profil <%= human_value @user.profile.status %></p><%= plain_paragraphs @user.profile.bio %><dl><dt>Compétences</dt><dd><%= @user.profile.skills.presence || "Non renseignées" %></dd><dt>Langues</dt><dd><%= @user.profile.languages.presence || "Non renseignées" %></dd></dl>

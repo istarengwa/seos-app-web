@@ -1,18 +1,32 @@
 <% content_for :title, @listing.title %>
 <% content_for :structured_data do %><%= tag.script(json_escape(listing_schema(@listing).to_json).html_safe, type: "application/ld+json", nonce: content_security_policy_nonce) %><% end %>
-<section class="container section"><%= link_to "Toutes les annonces", listings_path %>
-  <div class="detail-grid"><article><span class="eyebrow"><%= @listing.category.name %> · <%= human_value(@listing.intent) %></span><h1><%= @listing.title %></h1><div class="actions"><span class="badge"><%= human_value(@listing.exchange_mode) %></span><span class="badge"><%= human_value(@listing.service_location_mode) %></span></div>
-    <% if @listing.organization && AppFeatures.enabled?("associations") %><p>Proposée par l’association <strong><%= @listing.organization.name %></strong>.</p><% end %><div class="prose"><%= plain_paragraphs @listing.description %></div><div class="gallery"><% @listing.photos.each do |photo| %><%= image_tag media_path(photo), alt: @listing.title, width: 800, height: 500 %><% end %></div>
-    <h2>Disponibilités</h2><p><%= @listing.availability.presence || "À convenir ensemble" %></p><h2>Où se déroule le service ?</h2><p><%= @listing.location_label %></p>
-    <% if @listing.map_eligible? %><%= render "listings/map", listings: [@listing] %><% end %>
-  </article><aside class="card detail-aside"><h2>Faites connaissance</h2><p><%= link_to public_name(@listing.user), profile_path(@listing.user.profile) %></p><p>Les coordonnées exactes restent privées. Vous pourrez les partager après votre accord.</p>
-    <%= render "shared/trust_score", user: @listing.user %>
-    <% if @listing.exchange_mode_points? %><p><strong><%= @listing.estimated_points %> PS estimés</strong></p><% end %>
-    <% if current_user != @listing.user %><%= button_to "Demander ce service", account_service_requests_path(listing_slug: @listing.slug), class: "btn btn-primary" %><% else %><%= link_to "Gérer mon annonce", edit_account_listing_path(@listing), class: "btn btn-deep" %><% end %>
-    <%= button_to "Ajouter aux favoris", account_favorites_path(listing_slug: @listing.slug), class: "btn btn-outline" %><%= report_link @listing %>
-  </aside></div>
-  <section id="comments" class="discussion"><h2>Questions publiques</h2><p>Les commentaires sont visibles par tous. Gardez vos coordonnées pour la conversation privée.</p>
-    <% @comments.each do |comment| %><article class="card"><strong><%= public_name(comment.user) %></strong><%= plain_paragraphs comment.body %><%= report_link comment %><% if comment.user == current_user %><%= button_to "Retirer mon commentaire", account_comment_path(comment), method: :delete %><% end %></article><% end %>
-    <% if user_signed_in? %><%= form_with scope: :comment, url: account_comments_path(listing_slug: @listing.slug) do |f| %><%= input_field f, :body, "Votre question publique", type: :text_area, required: true, maxlength: 1500 %><%= f.submit "Publier la question", class: "btn btn-deep" %><% end %><% else %><%= link_to "Se connecter pour participer", new_user_session_path %><% end %>
+<div class="container listing-detail">
+  <nav class="listing-breadcrumb" aria-label="Fil d’Ariane de l’annonce"><%= link_to "Toutes les annonces", listings_path %><span aria-hidden="true">/</span><%= link_to @listing.category.name, listings_path(category_id: @listing.category_id) %></nav>
+  <header class="listing-detail-heading"><div class="listing-detail-labels"><span class="listing-intent"><%= @listing.intent_offer? ? "Je propose mon aide" : "Je recherche de l’aide" %></span><% if @listing.urgent? %><span class="badge">Besoin urgent</span><% end %><span><%= @listing.location_label %></span></div><h1><%= @listing.title %></h1><p><%= human_value @listing.service_location_mode %> · <%= @listing.category.name %></p></header>
+  <div class="listing-detail-layout">
+    <div class="listing-detail-content">
+      <% if @listing.photos.attached? %><div class="listing-detail-gallery"><% @listing.photos.each_with_index do |photo, index| %><%= image_tag media_path(photo), alt: "#{@listing.title} — photo #{index + 1}", width: 960, height: 600, loading: index.zero? ? "eager" : "lazy" %><% end %></div><% else %><div class="listing-detail-placeholder"><%= quest_icon("people") %><span>Le prochain coup de main commence ici.</span></div><% end %>
+      <section class="listing-detail-section"><span class="eyebrow">Le service</span><h2><%= @listing.intent_offer? ? "Ce que je vous propose" : "Le coup de main recherché" %></h2><% if @listing.organization && AppFeatures.enabled?("associations") %><p class="listing-organization">Proposée par l’association <strong><%= @listing.organization.name %></strong>.</p><% end %><div class="prose"><%= plain_paragraphs @listing.description %></div></section>
+      <div class="listing-detail-info"><section><h2>Disponibilités</h2><p><%= @listing.availability.presence || "À convenir ensemble" %></p></section><section><h2>Où se déroule le service ?</h2><p><%= @listing.location_label %></p><p><%= human_value @listing.service_location_mode %></p></section></div>
+      <% if @listing.map_eligible? %><%= render "listings/map", listings: [@listing] %><% end %>
+    </div>
+    <aside class="listing-contact-card" aria-label="Contacter le membre">
+      <div class="listing-exchange-price"><span><%= @listing.exchange_mode_points? ? "Estimation du service" : "Mode d’échange" %></span><strong><%= @listing.exchange_mode_points? ? "#{@listing.estimated_points} PS" : @listing.exchange_mode_gift? ? "Un service offert" : "Un échange de compétences" %></strong><p><%= @listing.exchange_mode_points? ? "Montant à convenir ensemble, par multiples de 10 PS." : @listing.exchange_mode_gift? ? "Un coup de main sans contrepartie." : "Discutez du savoir-faire que vous pourrez partager en retour." %></p></div>
+      <div class="listing-member"><span class="catalogue-avatar" aria-hidden="true"><% if @listing.user.profile.avatar.attached? %><%= image_tag media_path(@listing.user.profile.avatar.attachment), alt: "", width: 48, height: 48 %><% else %><%= public_name(@listing.user).first.upcase %><% end %></span><div><span><%= @listing.intent_offer? ? "Proposé par" : "Demandé par" %></span><strong><%= link_to public_name(@listing.user), profile_path(@listing.user.profile) %></strong></div></div>
+      <%= render "shared/trust_score", user: @listing.user %>
+      <% if current_user == @listing.user %><%= link_to "Gérer mon annonce", edit_account_listing_path(@listing), class: "btn btn-deep" %>
+      <% elsif user_signed_in? %>
+        <% insufficient = @listing.exchange_mode_points? && @listing.intent_offer? && Points::Budget.balance(current_user.id) < @listing.estimated_points %>
+        <% if insufficient %><p class="listing-budget-note">Votre solde de <%= Points::Budget.balance(current_user.id) %> PS ne couvre pas cette estimation. <%= link_to "Voir mon portefeuille", account_points_path %></p><% end %>
+        <%= button_to @listing.intent_offer? ? "Demander ce service" : "Proposer mon aide", account_service_requests_path(listing_slug: @listing.slug), class: "btn btn-primary", disabled: insufficient %>
+      <% else %><%= link_to "Se connecter pour échanger", new_user_session_path, class: "btn btn-primary" %><% end %>
+      <% if user_signed_in? %><% saved = current_user.favorites.exists?(listing: @listing) %><%= button_to saved ? "Retirer des favoris" : "Ajouter aux favoris", saved ? account_favorite_path(@listing.id) : account_favorites_path(listing_slug: @listing.slug), method: saved ? :delete : :post, class: "btn btn-outline" %><% else %><%= link_to "Enregistrer dans mes favoris", new_user_session_path, class: "btn btn-outline" %><% end %>
+      <p class="listing-contact-note">Échangez dans la messagerie avant de vous organiser. Les coordonnées exactes restent privées jusqu’à votre accord.</p><%= report_link @listing %>
+    </aside>
+  </div>
+  <section id="comments" class="listing-discussion discussion"><div><span class="eyebrow">Avant de vous lancer</span><h2>Questions publiques</h2><p>Posez une question sur le service. Gardez vos coordonnées pour la conversation privée.</p></div>
+    <div><% @comments.each do |comment| %><article class="card"><strong><%= public_name comment.user %></strong><%= plain_paragraphs comment.body %><%= report_link comment %><% if comment.user == current_user %><%= button_to "Retirer mon commentaire", account_comment_path(comment), method: :delete %><% end %></article><% end %>
+    <% if @comments.empty? %><p class="listing-no-comments">Une précision à demander ? Ouvrez la discussion.</p><% end %>
+    <% if user_signed_in? %><%= form_with scope: :comment, url: account_comments_path(listing_slug: @listing.slug), class: "listing-comment-form" do |form| %><%= input_field form, :body, "Votre question publique", type: :text_area, required: true, maxlength: 1500 %><%= form.submit "Publier la question", class: "btn btn-deep" %><% end %><% else %><%= link_to "Se connecter pour participer", new_user_session_path, class: "btn btn-outline" %><% end %></div>
   </section>
-</section>
+</div>

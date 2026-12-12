@@ -7,6 +7,19 @@ class StudioAsset < ApplicationRecord
     site = settings.fetch("site", {})
     chrome = %w[header footer].any? { |area| site.dig(area, "logo") == "asset:#{id}" }
     blocks = site.fetch("pages", {}).values.flat_map { |page| page.fetch("blocks") }.reject { |block| block["hidden"] }
-    legacy || chrome || blocks.any? { |block| block["values"].any? { |key, value| (key.start_with?("image-") && value == "asset:#{id}") || (key == "slides" && JSON.parse(value).any? { |slide| slide["image"] == "asset:#{id}" }) } }
+    legacy || chrome || visible_in_canvas?(site) || blocks.any? { |block| block["values"].any? { |key, value| (key.start_with?("image-") && value == "asset:#{id}") || (key == "slides" && JSON.parse(value).any? { |slide| slide["image"] == "asset:#{id}" }) } }
+  end
+
+  private
+
+  def visible_in_canvas?(site)
+    return false unless image.attached?
+    path = "/medias/#{image.attachment.id}"
+    site.fetch("pages", {}).values.any? do |page|
+      fragment = Nokogiri::HTML5.fragment(page.dig("canvas", "html").to_s)
+      fragment.css("img[src]").any? do |node|
+        node["src"] == path && ([ node ] + node.ancestors.to_a).none? { |parent| parent["data-app-feature"].present? && !AppFeatures.enabled?(parent["data-app-feature"]) }
+      end
+    end
   end
 end

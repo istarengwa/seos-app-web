@@ -1,4 +1,4 @@
-<% errors = form.object.errors.full_messages_for(attribute) %>
+<% errors = form.object&.errors&.full_messages_for(attribute) || [] %>
 <% error_id = "#{form.object_name}_#{attribute}_errors" %>
 <% help_id = "#{form.object_name}_#{attribute}_help" %>
 <div class="form-field">

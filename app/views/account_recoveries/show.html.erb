@@ -1,0 +1,28 @@
+<% content_for :title, "Récupérer mon compte" %>
+<section class="container section account-recovery">
+  <div class="card account-closure">
+    <% if @closure %>
+      <span class="account-closure-badge">Suppression programmée</span>
+      <h1>Vous pouvez encore changer d’avis.</h1>
+      <p>Votre compte est désactivé. Vos données personnelles seront définitivement effacées à partir du :</p>
+      <p class="account-closure-deadline"><time datetime="<%= @closure.erase_at.iso8601 %>"><%= l @closure.erase_at, format: "%d %B %Y à %H:%M" %></time> <span>(heure de Paris)</span></p>
+      <p>Jusqu’à cette date, annulez la suppression pour retrouver votre compte, ses données et sa progression. Cette page de récupération vous est réservée ; elle ne réactive pas votre compte automatiquement.</p>
+      <aside class="account-closure-note"><strong>Après cette date, il sera trop tard.</strong><p>Votre compte et vos données personnelles seront définitivement perdus. Les PS déjà transférés et les maillons de chaîne resteront uniquement dans l’historique anonyme des échanges.</p></aside>
+      <%= form_with url: account_recovery_path, method: :patch do |form| %>
+        <%= form.submit "Annuler la suppression et récupérer mon compte", class: "btn btn-deep", data: { turbo_submits_with: "Récupération…" } %>
+      <% end %>
+      <p class="account-closure-secondary"><%= link_to "Revenir à l’accueil en gardant la suppression programmée", root_path %></p>
+    <% else %>
+      <span class="account-closure-badge">Délai de récupération · 15 jours</span>
+      <h1>Récupérer mon compte</h1>
+      <p>Vous avez demandé la suppression de votre compte ? Pendant les 15 jours suivant votre demande, identifiez-vous pour consulter la date limite et annuler la suppression. Au-delà, aucune récupération n’est possible.</p>
+      <%= form_with url: account_recovery_path, class: "account-closure-form" do |form| %>
+        <%= render "shared/form_field", form: form, attribute: :email, label: "E-mail de votre compte", kind: :email_field, options: { autocomplete: "email", required: true } %>
+        <%= render "shared/form_field", form: form, attribute: :password, label: "Votre mot de passe", kind: :password_field, options: { autocomplete: "current-password", required: true } %>
+        <%= form.submit "Vérifier mon compte", class: "btn btn-deep", data: { turbo_submits_with: "Vérification…" } %>
+      <% end %>
+      <% if GoogleIdentity.enabled? %><%= button_to "M’identifier avec Google", user_google_oauth2_omniauth_authorize_path, data: { turbo: false }, class: "btn btn-outline" %><% end %>
+      <p class="account-closure-secondary"><%= link_to "Retour à la connexion", new_user_session_path %></p>
+    <% end %>
+  </div>
+</section>

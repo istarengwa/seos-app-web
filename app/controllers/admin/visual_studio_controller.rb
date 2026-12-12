@@ -21,13 +21,26 @@ module Admin
       @policies = RetentionPolicyVersion.order(id: :desc).limit(30)
       @slug = params[:page].presence || "home"
       raise ActiveRecord::RecordNotFound unless @source.available_pages.include?(@slug)
-      assets = StudioAsset.includes(image_attachment: :blob).order(id: :desc)
+      assets = StudioAsset.joins(:image_attachment).includes(image_attachment: :blob).order(id: :desc)
       page = @source.site.dig("pages", @slug) || SiteDesign.default_page(@slug)
       canvas = builder_canvas_for(page, @slug)
       legal_documents = StudioLegalDocuments.for_editor(@source)
       published_legal_documents = StudioLegalDocuments.for_editor
+      logo_options = [ [ "Logo SEOS", "seos-logo.png" ] ] + assets.map { |asset| [ "Image importée ##{asset.id}", "asset:#{asset.id}" ] }
+      %w[header footer].each do |area|
+        logo = @source.chrome(area)["logo"]
+        next if logo_options.any? { |_, value| value == logo }
+        logo_options << [ "Logo actuel · #{area == 'header' ? 'navigation' : 'pied de page'}", logo ]
+      end
       @builder_data = {
         settings: editable_settings,
+        themeCss: @source.css,
+        defaultFonts: StudioVersion::DEFAULT_FONTS,
+        logoImages: logo_options.to_h { |label, value| [ value, { label: label, url: helpers.site_image_path(value) } ] },
+        logoDefaults: %w[header footer].to_h { |area| [ area, SiteDesign::CHROME.fetch(area).slice("logo", "alt") ] },
+        logoUploadUrl: admin_studio_assets_path,
+        sectionTemplatesUrl: admin_section_templates_path,
+        enabledFeatures: AppFeatures::DEFINITIONS.keys.to_h { |key| [ key, AppFeatures.enabled?(key) ] },
         legalDocuments: legal_documents,
         legalDocumentHtml: legal_documents.transform_values { |fields| helpers.legal_rich_text(fields["body"]).to_s },
         publishedLegalDocuments: published_legal_documents,
@@ -147,6 +160,8 @@ module Admin
       footer = Nokogiri::HTML5.fragment(render_to_string(partial: "shared/footer"))
       header.at_css("header")["data-studio-chrome"] = "header"
       footer.at_css("footer")["data-studio-chrome"] = "footer"
+      header.at_css(".brand img")["data-studio-logo"] = "header"
+      footer.at_css(".brand img")["data-studio-logo"] = "footer"
       html = %(#{header}<main id="main-content" data-studio-page>#{content}</main>#{footer})
       { "version" => 1, "html" => protect_builder_dynamic_markup(html), "css" => css }
     end

@@ -1,0 +1,30 @@
+.account-closure { max-width: 900px; padding: clamp(1.25rem, 4vw, 2.75rem); }
+.account-closure > h1, .account-closure > h2 { margin-block: 1rem; }
+.account-closure p { line-height: 1.7; }
+.account-closure-badge { display: inline-flex; padding: .5rem .875rem; border-radius: 999px; background: var(--mist); color: var(--deep); font-size: .875rem; font-weight: 700; }
+.account-closure-steps { display: grid; gap: 1.5rem; margin-block: 2rem; padding-left: 1.5rem; }
+.account-closure-steps li { padding-left: .5rem; }
+.account-closure-steps li::marker { color: var(--deep); font-weight: 700; }
+.account-closure-steps p { margin: .5rem 0 0; }
+.account-closure-note { margin-block: 1.5rem; padding: 1.25rem; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 14px; background: var(--mist); }
+.account-closure-note p { margin-bottom: 0; }
+.account-closure-form { display: grid; gap: 1.25rem; margin-top: 2rem; }
+.account-closure-confirmation { display: flex; align-items: flex-start; gap: .875rem; min-height: 44px; cursor: pointer; line-height: 1.6; }
+.account-closure-confirmation input { flex: 0 0 auto; width: 22px; height: 22px; margin: .2rem 0 0; accent-color: var(--deep); }
+.account-closure-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.account-closure .btn { min-height: 48px; white-space: normal; text-align: center; }
+.account-closure-entry { margin-top: 2rem; }
+.account-recovery { max-width: 960px; padding-block: 48px 72px; }
+.account-recovery .account-closure { margin-inline: auto; }
+.account-recovery h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; }
+.app-shell:has(.account-dashboard, .account-recovery) > .topbar + .notice { margin-top: 104px; }
+.app-shell:has(> .notice) > main:has(.account-recovery) { padding-top: 0; }
+.app-shell:has(> .notice) > .account-dashboard { padding-top: 32px; }
+.account-closure-deadline { margin-block: 1.5rem; color: var(--deep); font-size: clamp(1.125rem, 3vw, 1.5rem); font-weight: 700; }
+.account-closure-deadline span { display: block; font-size: .875rem; font-weight: 400; }
+.account-closure-secondary { margin-top: 1.5rem; }
+@media (max-width: 600px) {
+  .app-shell:has(.account-dashboard, .account-recovery) > .topbar + .notice { margin-top: 88px; }
+  .account-closure-actions { align-items: stretch; flex-direction: column; }
+  .account-closure-actions .btn, .account-recovery .btn { width: 100%; }
+}

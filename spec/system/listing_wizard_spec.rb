@@ -22,7 +22,7 @@ RSpec.describe "Création visuelle d’une annonce", type: :system do
         click_button "Continuer →"
       when 2
         choose "listing_exchange_mode_points"
-        fill_in "Estimation en Points Services", with: 25
+        fill_in "Estimation en Points Services", with: 30
         click_button "Continuer →"
       when 3
         expect(page).to have_field("Titre", with: "Cours de guitare pour débutant")
@@ -33,7 +33,7 @@ RSpec.describe "Création visuelle d’une annonce", type: :system do
         attach_file "Ajouter des photos", Rails.root.join("app/assets/images/maquette/photo-1543269865-cbf427effbad19dcd05e.jpg")
         click_button "Continuer →"
       when 4
-        expect(page).to have_content("25 PS estimés")
+        expect(page).to have_content("30 PS estimés")
         expect(page).not_to have_content("12 rue Privée")
         expect(page).to have_css('.listing-preview-photos img', count: 1)
         check "Les informations publiques et les photos ne contiennent pas mes coordonnées privées."

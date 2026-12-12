@@ -1,0 +1,27 @@
+.moderation-search { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; gap:16px; align-items:end; }
+.moderation-search .form-field { margin:0; }
+.moderation-conversations { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.moderation-conversations .card { display:flex; flex-direction:column; gap:12px; margin:0; }
+.moderation-conversations h2 { font-size:1.5rem; margin:0; }
+.moderation-conversations p { margin:0; }
+.moderation-conversations .btn { align-self:flex-start; margin-top:auto; }
+.moderation-context { margin-block:24px; }
+.moderation-context h2,.moderation-thread h2,.point-rules-form h2 { font-size:1.7rem; }
+.moderation-message { padding:24px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.moderation-message:last-of-type { border-bottom:0; }
+.moderation-message img { display:block; max-width:100%; width:auto; height:auto; max-height:400px; object-fit:contain; border-radius:12px; }
+.moderation-message p { white-space:normal; color:var(--ink); }
+.moderation-message-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.moderation-message-meta time { color:#526b75; font-size:.8rem; }
+.moderation-message details { margin:16px 0 0; padding:16px; background:#f3f8f9; border:1px solid var(--line); border-radius:10px; }
+.point-rules-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.point-rules-form fieldset { margin:24px 0; padding:20px; border:1px solid var(--line); border-radius:14px; }
+.point-rules-form legend { padding:0 8px; font-weight:700; color:var(--deep); }
+.point-rules-form .point-rules-grid .form-field { margin:0; }
+.point-rule-simulation { padding:18px; margin-block:16px; border:1px solid #c7dde2; border-radius:12px; background:#eef7f9; }
+.point-rule-versions article { margin-block:20px; }
+.point-rule-versions h3 { margin:0; }
+.admin-overview-tabs { display:flex; flex-wrap:wrap; gap:8px; padding:8px; margin:24px 0; border:1px solid var(--line); border-radius:16px; background:var(--white); }
+.admin-overview-tabs a { display:flex; align-items:center; min-height:44px; padding:10px 16px; border-radius:10px; text-decoration:none; color:var(--deep); font-weight:700; font-size:.85rem; }
+.admin-overview-tabs a[aria-current=page] { background:var(--deep); color:var(--white); }
+@media(max-width:800px) { .moderation-search,.moderation-conversations,.point-rules-grid { grid-template-columns:minmax(0,1fr); } }

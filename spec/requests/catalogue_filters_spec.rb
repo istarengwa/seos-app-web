@@ -6,7 +6,7 @@ RSpec.describe "Filtres visuels du catalogue", type: :request do
     child = create(:category, parent: parent)
     other = create(:category)
     gift = create(:listing, category: child)
-    affordable = create(:listing, category: other, exchange_mode: "points", estimated_points: 25)
+    affordable = create(:listing, category: other, exchange_mode: "points", estimated_points: 30)
     expensive = create(:listing, category: child, exchange_mode: "points", estimated_points: 100)
     barter = create(:listing, category: child, exchange_mode: "barter")
     get listings_path, params: { category_ids: [ parent.id, other.id ], exchange_modes: %w[gift points], max_points: 60 }

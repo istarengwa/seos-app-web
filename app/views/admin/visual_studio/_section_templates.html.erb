@@ -1,0 +1,20 @@
+<dialog class="studio-template-dialog" data-template-dialog aria-labelledby="studio-template-title">
+  <form data-template-form>
+    <header><div><span class="studio-template-eyebrow">Bibliothèque de sections</span><h2 id="studio-template-title" data-template-title>Enregistrer un modèle</h2></div><button type="button" data-template-close aria-label="Fermer">×</button></header>
+    <p data-template-explanation>Retrouvez cette composition sur toutes les pages. Les copies déjà placées restent indépendantes du modèle.</p>
+    <label for="studio-template-name">Nom du modèle</label><input id="studio-template-name" name="name" required maxlength="100" placeholder="Ex. : Présentation d’une association">
+    <label for="studio-template-description">Description (facultatif)</label><textarea id="studio-template-description" name="description" rows="2" maxlength="500" placeholder="Ex. : Un titre, une photo et deux boutons pour présenter une structure."></textarea>
+    <label for="studio-template-feature">Afficher avec une fonctionnalité</label><select id="studio-template-feature" name="feature"><option value="">Toujours visible</option><%= options_for_select(AppFeatures::DEFINITIONS.map { |key, definition| [definition[:label], key] }) %></select>
+    <p>Si la fonctionnalité est désactivée, la section est masquée sur le site et son contenu est conservé. Ce choix sera appliqué aux nouveaux ajouts.</p>
+    <p class="studio-template-error" data-template-error role="alert"></p>
+    <div class="studio-template-dialog-actions"><button type="button" data-template-close>Annuler</button><button type="submit" class="studio-v2-primary-action">Enregistrer le modèle</button></div>
+  </form>
+</dialog>
+<dialog class="studio-template-dialog studio-template-manager" data-template-manager aria-labelledby="studio-template-manager-title">
+  <header><div><span class="studio-template-eyebrow">Bibliothèque de sections</span><h2 id="studio-template-manager-title">Mes modèles</h2></div><button type="button" data-template-manager-close aria-label="Fermer">×</button></header>
+  <p>Ajoutez un modèle à une page pour personnaliser son contenu. Depuis les réglages de la section, vous pouvez ensuite mettre à jour le modèle d’origine.</p>
+  <p>Archiver un modèle le retire de la bibliothèque. Les sections déjà placées restent intactes.</p>
+  <div class="studio-template-filters" role="group" aria-label="Modèles à afficher"><button type="button" data-template-filter="active" aria-pressed="true">Disponibles</button><button type="button" data-template-filter="archived" aria-pressed="false">Archivés</button></div>
+  <p class="studio-template-error" data-template-manager-error role="alert"></p>
+  <div data-template-list aria-live="polite"></div>
+</dialog>

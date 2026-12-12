@@ -6,6 +6,10 @@ import { registerWave, installControls, waveSelector, isWave } from "./studio_ed
 import { installLegalEditor } from "./studio_legal_editor"
 import { installRetention } from "./studio_retention"
 import { outlineOptions, outlineLabel, installPageOutline } from "./studio_page_outline"
+import { registerCustomSection, customSectionHtml, customSectionCanvasCss, insertionTarget, installSectionControls } from "./studio_section_controls"
+import { installSiteTypography } from "./studio_typography"
+import { installSectionTemplates } from "./studio_section_templates"
+import { installSiteLogos } from "./studio_logos"
 
 const root = document.querySelector("[data-studio-builder]")
 
@@ -18,8 +22,14 @@ if (root) {
   installRetention(root, csrf)
   let dirty = false
   let saving = false
+  let logoUploading = false
   let ready = false
   let baseline = ""
+  const updateActions = () => {
+    saveButton.disabled = saving || logoUploading
+    root.querySelector("[data-studio-pages]").disabled = saving || logoUploading
+    root.querySelector("[data-studio-review]").disabled = saving || logoUploading
+  }
 
   const esc = value => String(value || "").replace(/[&<>\"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character])
   const svgIcon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
@@ -57,6 +67,7 @@ if (root) {
     ["divider", "Séparateur", "<hr>", "Éléments"],
     ["spacer", "Espace", '<div style="min-height:80px"></div>', "Éléments"],
     ["container", "Conteneur", '<div class="container" style="min-height:120px;padding:32px"></div>', "Mise en page"],
+    ["section", "Section libre", customSectionHtml, "Mise en page"],
     ["columns", "2 colonnes", '<div class="studio-grid-2"><div style="min-height:120px;padding:24px"></div><div style="min-height:120px;padding:24px"></div></div>', "Mise en page"],
     ["columns3", "3 colonnes", '<div class="studio-grid-3"><div style="min-height:120px;padding:24px"></div><div style="min-height:120px;padding:24px"></div><div style="min-height:120px;padding:24px"></div></div>', "Mise en page"],
     ["stack", "Pile verticale", '<div class="studio-stack"><div style="min-height:80px;padding:24px"></div><div style="min-height:80px;padding:24px"></div></div>', "Mise en page"],
@@ -79,7 +90,7 @@ if (root) {
     noticeOnUnload: false,
     telemetry: false,
     i18n: { locale: "fr", localeFallback: "fr", messages: { fr: french } },
-    canvasCss: `${waveSelector}{pointer-events:auto!important;cursor:pointer}.studio-wave-selection{outline:2px solid #087b91!important}`,
+    canvasCss: `${waveSelector}{pointer-events:auto!important;cursor:pointer}.studio-wave-selection{outline:2px solid #087b91!important}${customSectionCanvasCss}[data-studio-dynamic]:empty{min-height:100px;padding:24px;border:1px dashed #759ba6;background:#eef7f9;color:#173947}[data-studio-dynamic]:empty::before{content:attr(data-studio-dynamic) " · Les données à jour apparaîtront sur le site.";font:500 16px/1.6 sans-serif}`,
 
     cssIcons: "",
     components: config.initialHtml,
@@ -108,6 +119,12 @@ if (root) {
     panels: { defaults: [] },
     plugins: [instance => {
       registerWave(instance)
+      registerCustomSection(instance)
+      instance.DomComponents.addType("studio-logo", {
+        extend: "image",
+        isComponent: element => element.hasAttribute?.("data-studio-logo"),
+        model: { defaults: { name: "Logo du site", selectable: true, stylable: false, resizable: false, draggable: false, droppable: false, editable: false, removable: false, copyable: false, traits: [] } }
+      })
       instance.DomComponents.addType("studio-page", {
         isComponent: element => element.hasAttribute?.("data-studio-page"),
         model: { defaults: { selectable: false, hoverable: false, draggable: false, removable: false, copyable: false } }
@@ -150,6 +167,7 @@ if (root) {
   Object.entries(config.templates).filter(([key]) => !["heading", "paragraph", "image", "button", "divider", "spacer", "text", "blank-section"].includes(key)).forEach(([key, value]) => addBlock(`preset-${key}`, value.name, value.html, categoryFor(key), "section"))
 
   const switchPanel = name => {
+    if (name === "settings" && editor.getSelected()?.getAttributes()["data-studio-logo"]) name = "theme"
     root.querySelectorAll("[data-studio-tab]").forEach(button => button.classList.toggle("is-active", button.dataset.studioTab === name))
     root.querySelectorAll("[data-studio-panel]").forEach(panel => { panel.hidden = panel.dataset.studioPanel !== name; panel.classList.toggle("is-active", !panel.hidden) })
   }
@@ -169,6 +187,12 @@ if (root) {
 
   installPageOutline(editor, root, config)
   editor.on("component:selected", (component, options = {}) => {
+    const logoArea = component.getAttributes()["data-studio-logo"]
+    if (logoArea) {
+      switchPanel("theme")
+      root.querySelector(`[data-site-logo-card="${logoArea}"]`).scrollIntoView({ block: "nearest" })
+      return
+    }
     const dynamicLabel = component.getAttributes()["data-studio-dynamic"]
     const label = isWave(component) ? "Vague de séparation" : outlineLabel(component, config)
     root.querySelector("[data-studio-selection-name]").textContent = label.charAt(0).toUpperCase() + label.slice(1)
@@ -184,7 +208,7 @@ if (root) {
     const html = new DOMParser().parseFromString(editor.getHtml(), "text/html")
     html.querySelectorAll("[data-studio-chrome]").forEach(node => node.remove())
     html.querySelectorAll("[id]").forEach(node => { if (/^i[a-z0-9]+$/.test(node.id) && !originalIds.has(node.id)) node.removeAttribute("id") })
-    return JSON.stringify([html.body.innerHTML, (editor.getCss() || "").replace(/[^{}]+\{\s*\}/g, ""), config.settings.legal_documents || {}])
+    return JSON.stringify([html.body.innerHTML, (editor.getCss() || "").replace(/[^{}]+\{\s*\}/g, ""), config.settings.legal_documents || {}, config.settings.tokens || {}, config.settings.site?.header || {}, config.settings.site?.footer || {}])
   }
   const refreshDirty = () => {
     if (!ready) return
@@ -198,6 +222,9 @@ if (root) {
     dirtyFrame = requestAnimationFrame(refreshDirty)
   })
   installControls(editor, root)
+  installSectionControls(editor, root)
+  installSiteTypography(editor, root, config, refreshDirty)
+  installSiteLogos(editor, root, config, refreshDirty, busy => { logoUploading = busy; updateActions() })
   installLegalEditor(root, config, editor, refreshDirty)
   const featureBinding = root.querySelector("[data-studio-feature-binding]")
   Object.entries(config.featureBindings).forEach(([key, label]) => featureBinding.add(new Option(label, key)))
@@ -235,7 +262,10 @@ if (root) {
       if (!block.hidden) count += 1
     })
     library.querySelectorAll(".gjs-block-category").forEach(category => { category.hidden = !category.querySelector(".gjs-block:not([hidden])") })
+    const ownCategory = library.querySelector('[data-block-id^="seos-custom-"]')?.closest(".gjs-block-category")
+    if (ownCategory) ownCategory.parentElement.prepend(ownCategory)
     root.querySelector("[data-library-empty]").hidden = count > 0
+    root.querySelector("[data-template-library-tools]").hidden = view !== "sections"
   }
   root.dataset.libraryView = "widgets"
   root.querySelectorAll("[data-library-view]").forEach(button => button.addEventListener("click", () => {
@@ -253,11 +283,18 @@ if (root) {
     const blockElement = button.closest(".gjs-block")
     const block = editor.BlockManager.get(blockElement?.dataset.blockId)
     if (!block) return
-    const container = editor.getWrapper().find("[data-studio-page] .page")[0] || editor.getWrapper().find("[data-studio-page]")[0] || editor.getWrapper()
-    const added = container.append(block.get("content"))
+    const value = block.getContent()
+    const content = typeof value === "function" ? value() : value
+    const container = insertionTarget(editor, blockElement.dataset.libraryKind === "section" || blockElement.dataset.blockId === "seos-section", content)
+    const added = container.append(content)
     const selected = Array.isArray(added) ? added[0] : added
     if (selected) editor.select(selected)
   })
+  root.querySelector("[data-studio-new-section]").addEventListener("click", () => {
+    const section = insertionTarget(editor, true).append(customSectionHtml)[0]
+    if (section) editor.select(section)
+  })
+  installSectionTemplates(editor, root, config, { addBlock, updateLibrary, csrf })
 
   const pages = root.querySelector("[data-studio-pages]")
   Object.entries(config.pages).forEach(([slug, page]) => pages.add(new Option(page.title || slug, slug, false, slug === config.page)))
@@ -273,11 +310,9 @@ if (root) {
   })
 
   const save = async () => {
-    if (saving) return null
+    if (saving || logoUploading) return null
     saving = true
-    saveButton.disabled = true
-    pages.disabled = true
-    root.querySelector("[data-studio-review]").disabled = true
+    updateActions()
     saveButton.textContent = "Enregistrement…"
     status.textContent = "Enregistrement…"
     const savedSnapshot = snapshot()
@@ -297,8 +332,14 @@ if (root) {
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || "Impossible d’enregistrer")
       const pendingLegalDocuments = config.settings.legal_documents
+      const pendingTokens = config.settings.tokens
+      const pendingHeader = config.settings.site?.header
+      const pendingFooter = config.settings.site?.footer
       config.digest = result.digest; config.save = result.save; config.review = result.review; config.settings = settings
       config.settings.legal_documents = pendingLegalDocuments
+      config.settings.tokens = pendingTokens
+      if (pendingHeader) config.settings.site.header = pendingHeader
+      if (pendingFooter) config.settings.site.footer = pendingFooter
       baseline = savedSnapshot; refreshDirty(); if (!dirty) status.textContent = "Modifications enregistrées"
       window.history.replaceState({}, "", result.url + `?page=${encodeURIComponent(config.page)}`)
       return result
@@ -306,15 +347,13 @@ if (root) {
       status.textContent = error.message; status.dataset.state = "error"; return null
     } finally {
       saving = false
-      saveButton.disabled = false
-      pages.disabled = false
-      root.querySelector("[data-studio-review]").disabled = false
+      updateActions()
       saveButton.textContent = "Enregistrer"
     }
   }
   saveButton.addEventListener("click", save)
   root.querySelector("[data-studio-review]").addEventListener("click", async () => { const result = await save(); if (result && !dirty) window.location.assign(result.review) })
-  window.addEventListener("beforeunload", event => { if (ready && snapshot() !== baseline) event.preventDefault() })
+  window.addEventListener("beforeunload", event => { if (logoUploading || (ready && snapshot() !== baseline)) event.preventDefault() })
   editor.on("load", () => {
     const protect = component => {
       component.set({ selectable: false, hoverable: false, layerable: false, draggable: false, droppable: false, editable: false, copyable: false, removable: false, stylable: false })

@@ -8,7 +8,7 @@ module AccountDashboardHelper
   def account_quest_reward(quest, rule)
     return unless rule
     return "Selon les services validés" if quest.event_name == "chain"
-    amount = quest.event_name == "referral" ? 15 : rule.configuration[quest.reward_key]
+    amount = rule.configuration[quest.event_name == "referral" ? "referral" : quest.reward_key]
     amount = amount[Points::Rewards.level(current_user, rule)] if amount.is_a?(Hash)
     "Jusqu’à +#{amount} PS" if amount
   end

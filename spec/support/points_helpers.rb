@@ -11,6 +11,7 @@ module PointsHelpers
   end
 
   def points_exchange(payer:, provider: create(:profile).user, amount: 20, intent: "offer")
+    fund_points(payer, amount - Points::Budget.balance(payer.id)) if Points::Budget.balance(payer.id) < amount
     listing = create(:listing, user: intent == "offer" ? provider : payer, intent: intent, exchange_mode: "points", estimated_points: amount)
     actor = intent == "offer" ? payer : provider
     request = Exchanges.create!(listing: listing, actor: actor)

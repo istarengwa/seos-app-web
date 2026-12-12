@@ -93,6 +93,7 @@ class Missions
     Chains.active!(actor)
     raise Pundit::NotAuthorizedError unless application.visible_to?(actor)
     application.volunteer_mission.with_lock do
+      raise Exchanges::Invalid, "Le compte du candidat est désactivé. Cette conversation est en pause." unless application.user.reload.active?
       raise Exchanges::Invalid, "La conversation est fermée." unless %w[pending accepted].include?(application.reload.status) && application.volunteer_mission.publicly_visible?
       existing = application.mission_messages.find_by(user: actor, delivery_key: key)
       if existing

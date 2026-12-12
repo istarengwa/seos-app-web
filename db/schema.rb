@@ -10,7 +10,22 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_16_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_090000) do
+  create_table "account_closures", force: :cascade do |t|
+    t.datetime "cancelled_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "erase_at", null: false
+    t.datetime "requested_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["erase_at"], name: "index_account_closures_on_erase_at", where: "cancelled_at IS NULL AND completed_at IS NULL"
+    t.index ["user_id"], name: "index_account_closures_on_user_id"
+    t.index ["user_id"], name: "one_pending_account_closure", unique: true, where: "cancelled_at IS NULL AND completed_at IS NULL"
+    t.check_constraint "cancelled_at IS NULL OR completed_at IS NULL", name: "account_closure_single_outcome"
+    t.check_constraint "erase_at > requested_at", name: "account_closure_grace_period"
+  end
+
   create_table "achievements", force: :cascade do |t|
     t.string "accent", default: "ocean", null: false
     t.boolean "active", default: true, null: false
@@ -869,6 +884,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_120000) do
     t.index ["author_id"], name: "index_studio_assets_on_author_id"
   end
 
+  create_table "studio_section_templates", force: :cascade do |t|
+    t.datetime "archived_at"
+    t.integer "author_id", null: false
+    t.datetime "created_at", null: false
+    t.string "description", default: "", null: false
+    t.json "document", default: {}, null: false
+    t.string "feature"
+    t.integer "lock_version", default: 0, null: false
+    t.string "name", null: false
+    t.string "name_key", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_studio_section_templates_on_author_id"
+    t.index ["name_key"], name: "index_active_studio_templates_on_name", unique: true, where: "archived_at IS NULL"
+    t.check_constraint "length(name) BETWEEN 1 AND 100", name: "studio_section_template_name_length"
+  end
+
   create_table "studio_versions", force: :cascade do |t|
     t.integer "author_id"
     t.datetime "created_at", null: false
@@ -1085,7 +1116,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_120000) do
     t.index ["role", "status"], name: "index_users_on_role_and_status"
     t.check_constraint "email = lower(trim(email)) AND length(email) > 0", name: "users_normalized_email"
     t.check_constraint "role IN ('member', 'admin', 'super_admin')", name: "users_role"
-    t.check_constraint "status IN ('pending', 'active', 'suspended', 'anonymized')", name: "users_status"
+    t.check_constraint "status IN ('pending', 'active', 'suspended', 'closing', 'anonymized')", name: "users_status"
   end
 
   create_table "volunteer_missions", force: :cascade do |t|
@@ -1121,6 +1152,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_120000) do
     t.check_constraint "daily_contribution_points >= 0", name: "mission_nonnegative_points"
   end
 
+  add_foreign_key "account_closures", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "admin_permission_grants", "users"
@@ -1219,6 +1251,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_120000) do
   add_foreign_key "service_requests", "users", column: "provider_id"
   add_foreign_key "service_requests", "users", column: "requester_id"
   add_foreign_key "studio_assets", "users", column: "author_id"
+  add_foreign_key "studio_section_templates", "users", column: "author_id"
   add_foreign_key "studio_versions", "users", column: "author_id"
   add_foreign_key "testimonials", "point_reward_claims"
   add_foreign_key "testimonials", "users"

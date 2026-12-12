@@ -16,7 +16,8 @@ module AccountNavigationHelper
       ] ],
       [ "Réglages", [
         [ "Compte & sécurité", edit_user_registration_path, %w[users/registrations account/login_sessions] ],
-        [ "Données personnelles", account_privacy_path, %w[account/privacy] ]
+        [ "Données personnelles", account_privacy_path, %w[account/privacy] ],
+        [ "Supprimer mon compte", account_closure_path, %w[account/closures] ]
       ] ]
     ]
     definitions.each do |_label, entries|

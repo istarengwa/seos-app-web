@@ -7,7 +7,7 @@ RSpec.describe "Authentification et sessions", :"F-003", :"US-07", :"US-08", typ
     expect(response).to be_redirect
     created = User.find_by!(email: "nouveau@example.test")
     expect(created).to have_attributes(role: "member", status: "pending", confirmed_at: nil)
-    expect(ActionMailer::Base.deliveries.last.to).to eq([ created.email ])
+    expect(AuthenticationEmailJob).to have_been_enqueued.with(created, "confirmation_instructions", kind_of(String), {})
     get account_root_path
     expect(response).to redirect_to(new_user_session_path)
   end

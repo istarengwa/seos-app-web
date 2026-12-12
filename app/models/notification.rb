@@ -26,6 +26,7 @@ class Notification < ApplicationRecord
   after_create_commit -> { NotificationEmailJob.perform_later(self) }
   validates :title, :event_key, presence: true
   def self.notify!(user:, key:, title:, request: nil, category: nil)
+    return if User.where(id: user.id, status: :anonymized).exists?
     feature = AppFeatures.notice_feature(key)
     return if feature && !AppFeatures.enabled?(feature)
     create_or_find_by!(user: user, event_key: key) do |notice|

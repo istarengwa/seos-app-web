@@ -55,6 +55,7 @@ RSpec.describe "Registre Points Services", :"F-040", :"F-041", :"F-042", :"F-043
     expect { Points::Settlement.call!(request, actor: user) }.to raise_error(Exchanges::Invalid)
     expect { Exchanges.transition!(request: request, actor: user, action: "confirm", version: 0) }.to raise_error(Exchanges::Invalid)
     Exchanges.transition!(request: request, actor: user, action: "confirm", version: request.agreement_version)
+    Points::Ledger.post!(debit: PointAccount.for!(user), credit: PointAccount.system!, amount: 20, key: "spent-before-confirmation", kind: "admin_adjustment", source: user, reason: "Autre dépense")
     expect { Exchanges.transition!(request: request, actor: request.provider, action: "confirm", version: request.agreement_version) }.to raise_error(Exchanges::Invalid, /insuffisant/)
     expect(request.reload.provider_confirmed_at).to be_nil
     expect(request).to be_awaiting_confirmation
@@ -67,7 +68,7 @@ RSpec.describe "Registre Points Services", :"F-040", :"F-041", :"F-042", :"F-043
     request = points_exchange(payer: user)
     fund_points(user)
     old_version = request.agreement_version
-    Exchanges.transition!(request: request, actor: user, action: "propose", terms: { scheduled_at: 1.day.from_now.iso8601, location: "Appel", mode: "remote", points: 25 })
+    Exchanges.transition!(request: request, actor: user, action: "propose", terms: { scheduled_at: 1.day.from_now.iso8601, location: "Appel", mode: "remote", points: 30 })
     Exchanges.transition!(request: request, actor: request.provider, action: "agree", version: request.agreement_version)
     expect { Exchanges.transition!(request: request, actor: user, action: "confirm", version: old_version) }.to raise_error(Exchanges::Invalid)
     Exchanges.transition!(request: request, actor: user, action: "confirm", version: request.agreement_version)
@@ -76,7 +77,7 @@ RSpec.describe "Registre Points Services", :"F-040", :"F-041", :"F-042", :"F-043
     expect(request.reload.provider_confirmed_at).to be_nil
     report.update!(status: "resolved")
     Exchanges.transition!(request: request, actor: request.provider, action: "confirm", version: request.agreement_version)
-    expect(PointAccount.for!(user).balance).to eq(75)
+    expect(PointAccount.for!(user).balance).to eq(90)
   end
 
   it "compense sans effacer l’original et refuse le découvert, les tiers et les inversions d’inverse" do
@@ -162,7 +163,10 @@ RSpec.describe "Registre Points Services", :"F-040", :"F-041", :"F-042", :"F-043
     expect { Points::Rewards.submit!(user: user, kind: "share", evidence: "Nouveau mois") }.to change(PointRewardClaim, :count).by(1)
   end
 
-  it "crédite seulement la quête du principal, une fois dans sa vie malgré plusieurs filleuls" do
+  it "crédite la quête du principal selon le barème publié, sans double crédit" do
+    version = PointRuleVersion.create!(family: "engagement", name: "Parrainage à 20 PS", configuration: PointRuleVersion::DEFAULT_ENGAGEMENT.merge("referral" => 20), effective_at: 1.hour.from_now, created_by: admin)
+    Points::Rules.simulate!(version, actor: admin, reason: "Vérifier la récompense configurable", activate_now: true)
+    Points::Rules.publish!(version, actor: admin, reason: "Simulation vérifiée")
     sponsor = exempt_sponsor(user)
     2.times do
       newbie = create(:user)
@@ -173,7 +177,7 @@ RSpec.describe "Registre Points Services", :"F-040", :"F-041", :"F-042", :"F-043
       referral.update!(status: "confirmed", qualified_at: Time.current)
     end
     Points::Rewards.sync!(sponsor)
-    expect(PointAccount.for!(sponsor).balance).to eq(15)
+    expect(PointAccount.for!(sponsor).balance).to eq(20)
     expect(PointOperation.where(kind: "referral_reward").count).to eq(1)
     expect { Points::Rewards.sync!(sponsor) }.not_to change(PointOperation, :count)
   end

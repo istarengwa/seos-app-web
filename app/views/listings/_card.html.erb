@@ -1,6 +1,6 @@
 <article class="listing-card catalogue-card">
   <div class="catalogue-card-image">
-    <% if listing.photos.attached? %><%= image_tag media_path(listing.photos.first), alt: "", loading: "lazy", width: 480, height: 560, class: "listing-photo" %><% else %><div class="catalogue-photo-placeholder"><%= quest_icon("people") %><span>Entraide entre membres</span></div><% end %>
+    <% if listing.photos.attached? %><%= image_tag media_path(listing.photos.first), alt: "", loading: "lazy", width: 640, height: 400, class: "listing-photo" %><% else %><div class="catalogue-photo-placeholder"><%= quest_icon("people") %><span>Un savoir-faire à partager</span></div><% end %>
     <span class="catalogue-card-badge <%= listing.urgent? ? "is-urgent" : listing.top_placement ? "is-top" : "" %>"><%= listing.urgent? ? "Besoin urgent" : listing.top_placement ? "Top annonce" : listing.intent_offer? ? "Offre" : "Demande" %></span>
     <% if user_signed_in? %>
       <% saved = current_user.favorites.exists?(listing_id: listing.id); returning = controller_path == "listings" && action_name == "index" ? { return_to: "catalogue", filters: request.query_parameters } : {} %>
@@ -10,9 +10,9 @@
   <div class="catalogue-card-body">
     <p class="eyebrow"><%= listing.category&.name %></p><h3><%= link_to listing.title, listing_path(listing) %></h3>
     <p class="catalogue-description"><%= truncate(listing.description, length: 110) %></p>
-    <div class="catalogue-provider"><span class="catalogue-avatar" aria-hidden="true"><%= public_name(listing.user).first.upcase %></span><span><%= public_name(listing.user) %></span></div>
+    <div class="catalogue-provider"><span class="catalogue-avatar" aria-hidden="true"><% if listing.user.profile&.avatar&.attached? %><%= image_tag media_path(listing.user.profile.avatar.attachment), alt: "", loading: "lazy", width: 36, height: 36 %><% else %><%= public_name(listing.user).first.upcase %><% end %></span><span><%= public_name(listing.user) %></span></div>
     <div class="catalogue-facts"><span><%= listing.location_label %></span><span><%= human_value(listing.service_location_mode) %></span>
     <% if @search_coordinates && listing.public_coordinates %><span>À environ <%= Geocoder::Calculations.distance_between(@search_coordinates, listing.public_coordinates, units: :km).round %> km de la commune recherchée</span><% end %></div>
-    <div class="catalogue-card-foot"><div><small>Mode d’échange</small><strong><%= listing.exchange_mode_points? ? "#{listing.estimated_points} PS estimés" : human_value(listing.exchange_mode) %></strong></div><%= link_to listing.intent_offer? ? "Voir l’offre →" : "Voir la demande →", listing_path(listing), class: "btn btn-deep", aria: { label: "Voir #{listing.title}" } %></div>
+    <div class="catalogue-card-foot"><div><small><%= listing.exchange_mode_points? ? "Estimation" : "Mode d’échange" %></small><strong><%= listing.exchange_mode_points? ? "#{listing.estimated_points} PS" : listing.exchange_mode_gift? ? "Don de service" : "Échange de compétences" %></strong></div><%= link_to listing.intent_offer? ? "Voir l’offre →" : "Voir la demande →", listing_path(listing), class: "btn btn-deep", aria: { label: "Voir #{listing.title}" } %></div>
   </div>
 </article>

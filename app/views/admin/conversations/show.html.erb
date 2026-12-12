@@ -1,0 +1,22 @@
+<%= link_to "← Toutes les conversations", admin_conversations_path(kind: @kind) %>
+<%= render "admin/shared/heading", title: "Conversation n° #{@conversation.id}", description: @title %>
+<% if @error %><p class="alert" role="alert"><%= @error %></p><% end %>
+<section class="card moderation-context"><h2>Participants et contexte</h2>
+  <% members = @kind == "services" ? [@conversation.requester, @conversation.provider] : [@conversation.user] %>
+  <% members.each do |member| %><p><%= link_to "#{public_name(member)} · membre n° #{member.id}", admin_user_path(member) %></p><% end %>
+  <p><span class="badge"><%= human_value @conversation.status %></span></p>
+  <% if @kind == "services" %><%= link_to "Voir le dossier de l’annonce", admin_workbench_path(@conversation.listing.id, kind: "annonces"), class: "btn btn-outline" %><% else %><p>Mission de <%= @conversation.volunteer_mission.organization.name %>.</p><% end %>
+</section>
+<% if @access.present? %>
+  <section class="card moderation-thread"><h2>Messages de la conversation</h2><p class="account-note">Consultation temporaire de 15 minutes. Elle ne marque pas les messages comme lus et n’envoie aucune réponse aux membres.</p>
+    <% if @kind == "missions" && @page == 1 %><article class="moderation-message"><strong>Candidature de <%= public_name @conversation.user %></strong><%= plain_paragraphs @conversation.message %></article><% end %>
+    <% @messages.each do |message| %><% author = @kind == "services" ? message.sender : message.user %><article class="moderation-message" id="message-<%= message.id %>"><div class="moderation-message-meta"><strong><%= link_to public_name(author), admin_user_path(author) %></strong><time datetime="<%= message.created_at.iso8601 %>"><%= l message.created_at, format: :short %></time><% if @kind == "services" && message.removed_at %><span class="badge">Masqué aux membres</span><% end %></div><%= plain_paragraphs message.body %>
+      <% if @kind == "services" && message.attachment.attached? %><%= image_tag attachment_admin_conversation_path(@conversation, kind: @kind, message_id: message.id, access: @access), alt: "Pièce jointe du message n° #{message.id}", loading: "lazy", width: 500, height: 300 %><% end %>
+      <% if @kind == "services" %><details><summary><%= message.removed_at ? "Restaurer ce message" : "Masquer ce message aux membres" %></summary><%= form_with url: moderate_admin_conversation_path(@conversation, kind: @kind), data: { turbo: false } do |form| %><%= hidden_field_tag :access, @access, id: nil %><%= hidden_field_tag :message_id, message.id, id: nil %><%= hidden_field_tag :expected_removed, message.removed_at.present?, id: nil %><%= hidden_field_tag :decision, message.removed_at ? "restore" : "hide", id: nil %><%= input_field form, :reason, "Motif de modération", id: "moderation-reason-#{message.id}", required: true, maxlength: 500, placeholder: "Ex. : tentative d’escroquerie constatée" %><%= form.submit message.removed_at ? "Restaurer et journaliser" : "Masquer et journaliser", class: "btn btn-outline" %><% end %></details><% end %>
+    </article><% end %>
+    <% if @messages.empty? && @kind == "services" %><p>Aucun message dans cet échange.</p><% end %>
+    <nav class="pagination" aria-label="Pages des messages"><% if @page > 1 %><%= link_to "Précédent", admin_conversation_path(@conversation, kind: @kind, access: @access, page: @page - 1) %><% end %><span>Page <%= @page %></span><% if @total_messages > @page * 50 %><%= link_to "Suivant", admin_conversation_path(@conversation, kind: @kind, access: @access, page: @page + 1) %><% end %></nav>
+  </section>
+<% else %>
+  <section class="card"><h2>Consulter les messages pour modération</h2><p>Précisez le contexte de votre examen. Le contenu des messages ne sera pas copié dans le journal d’audit.</p><%= form_with url: reveal_admin_conversation_path(@conversation, kind: @kind), data: { turbo: false } do |form| %><%= input_field form, :reason, "Motif de consultation", type: :text_area, required: true, maxlength: 500, placeholder: "Ex. : suspicion d’arnaque concernant ce service" %><%= form.submit "Consulter et journaliser", class: "btn btn-deep" %><% end %></section>
+<% end %>

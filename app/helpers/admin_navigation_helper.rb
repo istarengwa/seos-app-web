@@ -10,11 +10,13 @@ module AdminNavigationHelper
       { label: "Communauté", links: [
         (nav_if("Associations & missions", admin_network_index_path, %w[organizations.read organizations.manage organizations.legal missions.manage], "admin/network") if current_user.super_admin? || AppFeatures.enabled?("associations")),
         workbench_nav("Échanges", "echanges"),
+        (admin_nav_item("Conversations privées", admin_conversations_path(kind: "services"), controller_path == "admin/conversations") if current_user.super_admin?),
         workbench_nav("Signalements", "signalements"),
         nav_if("Confiance", admin_trust_index_path, %w[trust.read trust.manage trust.risk], "admin/trust")
       ].compact },
       { label: "Outils", links: [
         (admin_nav_item("Fonctionnalités", admin_features_path, controller_path == "admin/features") if current_user.super_admin?),
+        (admin_nav_item("Règles des Points Services", admin_point_rules_path, controller_path == "admin/point_rules") if current_user.super_admin?),
         workbench_nav("Catégories", "categories"),
         (admin_nav_item("Éditeur visuel", admin_site_index_path, controller_path.in?(%w[admin/site admin/visual_studio])) if current_user.super_admin?),
         (admin_nav_item("Page partenaires", edit_admin_partnership_page_path, controller_path == "admin/partnership_pages") if current_user.super_admin?),

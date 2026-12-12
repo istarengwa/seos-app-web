@@ -10,6 +10,9 @@
 #     schedule: at 5am every day
 
 production:
+  erase_closed_accounts:
+    class: AccountClosureMaintenanceJob
+    schedule: every 15 minutes
   privacy_maintenance:
     class: PrivacyMaintenanceJob
     schedule: every hour

@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   get "points-services", to: "points#show", as: :points_explanation
   get "confiance", to: "trust#show", as: :trust_explanation
   get "up" => "rails/health#show", as: :rails_health_check
+  resource :account_recovery, path: "auth/recuperation-compte", only: [ :show, :create, :update ]
 
   get "temoignages", to: "testimonials#index", as: :testimonials
   get "chaines/invitation", to: "chain_invitations#show", as: :chain_invitation
@@ -42,6 +43,7 @@ Rails.application.routes.draw do
   end
 
   namespace :account, path: "compte" do
+    resource :closure, path: "suppression", only: [ :show, :create ]
     resource :privacy, path: "confidentialite", controller: "privacy", only: [ :show, :create ] do
       get :download
     end
@@ -77,6 +79,16 @@ Rails.application.routes.draw do
     resource :reauthentication, path: "verification", only: [ :new, :create ]
   end
   namespace :admin do
+    resources :point_rules, path: "regles-points", only: %i[index create]
+    resources :conversations, path: "conversations/:kind", only: %i[index show] do
+      post :reveal, on: :member
+      post :moderate, on: :member
+      get "pieces-jointes/:message_id", action: :attachment, on: :member, as: :attachment
+    end
+    resources :studio_assets, path: "medias-studio", only: :create
+    resources :section_templates, path: "modeles-sections", only: %i[index create update destroy] do
+      patch :restore, on: :member
+    end
     resources :features, path: "fonctionnalites", only: [ :index, :create ]
     resources :operations, only: [ :index, :create ] do
       match :user, via: [ :get, :post ], on: :member
