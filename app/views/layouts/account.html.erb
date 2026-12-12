@@ -7,7 +7,7 @@
     <% if (read_token = notification_page_read_token) %>
       <div hidden data-controller="notification-read" data-notification-read-url-value="<%= read_page_account_notifications_path %>" data-notification-read-token-value="<%= read_token %>"></div>
     <% end %>
-    <main class="workspace account-workspace" id="main-content" tabindex="-1"><%= render "account/shared/notification_context" %><%= yield %></main>
+    <main class="workspace account-workspace" id="main-content" tabindex="-1"><%= render "shared/flash" %><%= render "account/shared/notification_context" %><%= yield %></main>
   </div>
 <% end %>
 <%= render template: "layouts/application" %>

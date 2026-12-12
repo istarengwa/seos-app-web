@@ -21,11 +21,10 @@
   <body class="app-shell" data-controller="cookie-preferences">
     <a class="skip-link" href="#main-content" data-turbo="false">Aller au contenu</a>
     <%= render "shared/header" %>
-    <%= render "shared/flash" %>
     <% if content_for?(:workspace) %>
       <%= yield :workspace %>
     <% else %>
-      <main id="main-content" tabindex="-1"><%= yield %></main>
+      <main id="main-content" tabindex="-1"><%= render "shared/flash" unless devise_controller? %><%= yield %></main>
     <% end %>
     <%= render "shared/footer" %>
     <button type="button" class="back-to-top" data-controller="back-to-top" data-action="back-to-top#scroll" aria-label="Remonter en haut de la page" title="Remonter en haut de la page" hidden>

@@ -34,6 +34,12 @@
 .app-shell > main .site-section:first-of-type > :is(.info-hero,.travel-hero) > :is(.info-hero-copy,.travel-copy) {
   padding-top: calc(var(--navigation-height) + 44px);
 }
+.app-shell:has(> main > .flash-message) {
+  --page-top-space: var(--navigation-height);
+  --navigation-ink: var(--deep);
+  --navigation-active: var(--deep);
+  --navigation-text-shadow: none;
+}
 @media (max-width: 720px) {
   .app-shell { --navigation-height: 72px; }
 }
