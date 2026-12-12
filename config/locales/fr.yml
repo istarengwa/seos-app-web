@@ -1,4 +1,11 @@
 fr:
+  devise:
+    registrations:
+      signed_up_but_unconfirmed: "Compte créé. Pour l’activer, ouvrez le lien de confirmation dès réception de l’e-mail."
+    confirmations:
+      send_paranoid_instructions: "Demande enregistrée. Si votre adresse reste à confirmer, surveillez votre boîte de réception et vos courriers indésirables."
+    passwords:
+      send_paranoid_instructions: "Demande enregistrée. Si un compte correspond à cette adresse, surveillez votre boîte de réception pour le lien de réinitialisation."
   roles:
     member: Membre
     admin: Administrateur
