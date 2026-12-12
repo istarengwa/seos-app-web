@@ -21,10 +21,8 @@ x-app: &app
     SEOS_PUBLIC_HOST: ${SEOS_PUBLIC_HOST:?Set public hostname without https://}
     SEOS_ASSUME_SSL: ${SEOS_ASSUME_SSL:-true}
     SEOS_MAIL_FROM: ${SEOS_MAIL_FROM:?Set SEOS_MAIL_FROM}
-    SEOS_MAIL_DELIVERY: ${SEOS_MAIL_DELIVERY:-gmail}
-    GMAIL_CLIENT_ID: ${GMAIL_CLIENT_ID:?Set GMAIL_CLIENT_ID}
-    GMAIL_CLIENT_SECRET: ${GMAIL_CLIENT_SECRET:?Set GMAIL_CLIENT_SECRET}
-    GMAIL_REFRESH_TOKEN: ${GMAIL_REFRESH_TOKEN:?Set GMAIL_REFRESH_TOKEN}
+    GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:?Set a Gmail app password}
+    GMAIL_SMTP_USER: ${GMAIL_SMTP_USER:-}
     SEOS_MAIL_DOMAIN: ${SEOS_PUBLIC_HOST}
     GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
@@ -85,7 +83,7 @@ services:
       migrate:
         condition: service_completed_successfully
     healthcheck:
-      test: [CMD, ./bin/rails, runner, 'exit(SolidQueue::Process.where(hostname: Socket.gethostname).where("kind LIKE ?", "Supervisor%").where("last_heartbeat_at > ?", 2.minutes.ago).exists? ? 0 : 1)']
+      test: [CMD, ./bin/rails, runner, 'kinds = SolidQueue::Process.where(hostname: Socket.gethostname, last_heartbeat_at: 2.minutes.ago..).pluck(:kind); exit(kinds.any? { |kind| kind.start_with?("Supervisor") } && kinds.include?("Worker") && kinds.include?("Dispatcher"))']
       interval: 60s
       timeout: 20s
       retries: 3

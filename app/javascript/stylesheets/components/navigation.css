@@ -22,7 +22,7 @@
 .app-shell > main > :is(.hero,.public-hero):first-child { margin-top: 0; }
 
 /* Cover the direct public headers and the structured or saved Studio canvas. */
-.app-shell:has(
+.app-shell:not(:has(> main > .flash-message)):has(
   > main > :is(.hero,.public-hero,.info-hero,.travel-hero),
   > main > .maquette-surface > .page > .site-section:first-of-type > :is(.hero,.public-hero,.info-hero,.travel-hero)
 ) {
@@ -33,12 +33,6 @@
 }
 .app-shell > main .site-section:first-of-type > :is(.info-hero,.travel-hero) > :is(.info-hero-copy,.travel-copy) {
   padding-top: calc(var(--navigation-height) + 44px);
-}
-.app-shell:has(> main > .flash-message) {
-  --page-top-space: var(--navigation-height);
-  --navigation-ink: var(--deep);
-  --navigation-active: var(--deep);
-  --navigation-text-shadow: none;
 }
 @media (max-width: 720px) {
   .app-shell { --navigation-height: 72px; }

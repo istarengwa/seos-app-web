@@ -18,6 +18,21 @@ RSpec.describe "Messages d’authentification", type: :system do
   end
 
   [ 375, 1440 ].each do |width|
+    it "affiche la confirmation attendue dans le panneau de connexion après inscription à #{width} pixels" do
+      resize_viewport(width)
+      visit new_user_registration_path
+      fill_in "E-mail", with: "nouveau@example.test"
+      fill_in "Mot de passe", with: "UnMotDePasseSolide!42", exact: true
+      fill_in "Confirmer le mot de passe", with: "UnMotDePasseSolide!42"
+      click_button "Créer mon compte"
+
+      expect(page).to have_current_path(new_user_session_path)
+      expect(page).to have_css('.auth-card [role="status"]', text: "Compte créé.")
+      expect(page).to have_link("Renvoyer l’e-mail de confirmation")
+      expect_readable_message
+      page.save_screenshot(Rails.root.join("tmp/screenshots/auth-signup-#{width}.png"))
+    end
+
     it "affiche les erreurs près du formulaire et permet de se reconnecter à #{width} pixels" do
       user = create(:user)
       pending = create(:user, :unconfirmed)

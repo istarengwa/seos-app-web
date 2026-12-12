@@ -148,19 +148,27 @@ Remplacer les valeurs `REPLACE_WITH_…` avant de démarrer le Compose. Le fichi
 | Usage | Variables |
 | --- | --- |
 | Expéditeur des e-mails de l’application | `SEOS_MAIL_FROM` |
-| Envoi par l’API Gmail en production | `SEOS_MAIL_DELIVERY=gmail`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` |
+| Mot de passe d’application Google pour le SMTP Gmail | `GMAIL_APP_PASSWORD` |
+| Compte Gmail si l’expéditeur est un alias | `GMAIL_SMTP_USER` (facultatif) |
 | Connexion facultative avec Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
 | Fond de carte facultatif | `MAP_TILE_URL`, avec les paramètres `{z}`, `{x}`, `{y}` |
 
-L’expéditeur doit être la boîte Gmail autorisée ou l’un de ses alias autorisés. Les identifiants `GMAIL_*` proviennent de Google OAuth. Les mêmes paramètres d’expéditeur sont utilisés pour les notifications et les mails de confirmation/réinitialisation. En développement, l’envoi reste local dans `tmp/mail/` tant que le mode Gmail n’est pas explicitement activé.
+En production, SEOS envoie les confirmations, réinitialisations et notifications via `smtp.gmail.com` sur le port TCP 587 avec STARTTLS obligatoire et vérification du certificat. Autoriser les connexions sortantes sur ce port depuis le service `jobs`. En développement, les messages restent dans `tmp/mail/` sauf activation explicite de `SEOS_MAIL_DELIVERY=gmail_smtp`. Les tests utilisent la boîte locale de Rails.
 
-Les e-mails d’authentification (confirmation, renvoi de confirmation, récupération de mot de passe) passent par `AuthenticationEmailJob`. Le service `jobs` doit fonctionner avec la même configuration Gmail que `web`. Une panne OAuth ne fait plus échouer la requête après la création du compte : l’envoi est mis en file et les erreurs réseau ou fournisseur sont réessayées jusqu’à cinq tentatives. Les jetons ne figurent pas dans les logs des tâches. Une récupération remplacée ou expirée, une confirmation déjà utilisée et un compte fermé ne reçoivent pas d’ancien lien.
+#### Mise en service dans Coolify
 
-Le jeton Gmail doit autoriser `gmail.send` et `gmail.readonly` : le second scope permet de retrouver un message après une réponse réseau incertaine et d’éviter un double envoi. Obtenir un jeton de renouvellement OAuth avec accès hors ligne pour la boîte expéditrice. Pour la connexion des membres, déclarer séparément le callback `https://VOTRE_HOTE/auth/auth/google_oauth2/callback` dans le client OAuth Google.
+1. Activer la validation en deux étapes de la boîte expéditrice et créer un [mot de passe d’application Google](https://myaccount.google.com/apppasswords) nommé SEOS. [Conditions de disponibilité](https://support.google.com/accounts/answer/185833?hl=fr).
+2. Dans **Environment Variables → Production**, définir `GMAIL_APP_PASSWORD` avec les 16 caractères obtenus. Les espaces de présentation sont ignorés. Garder ce secret hors des images Docker, du dépôt et des journaux. Ne jamais utiliser le mot de passe principal du compte.
+3. Vérifier `SEOS_MAIL_FROM`. SEOS utilise l’adresse qu’il contient pour se connecter. Si cette adresse est un alias autorisé, préciser la boîte de connexion dans `GMAIL_SMTP_USER`.
+4. Déployer cette version sur `web` et `jobs`. Dans le terminal de `jobs`, lancer `bin/rails seos:mail:check`. Cette commande affiche l’état de la file et vérifie l’authentification SMTP sans envoyer d’e-mail. Vérifier que la méthode est `gmail_smtp`, que la file est active et qu’au moins un worker et un dispatcher répondent.
+5. Pour un compte de test déjà créé, demander le renvoi de la confirmation, puis une nouvelle récupération de mot de passe. Contrôler les messages envoyés chez Gmail et leur réception. Les jobs déjà en échec ne repartent pas automatiquement.
+6. Retirer les anciennes variables d’envoi `SEOS_MAIL_DELIVERY`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` et `GMAIL_REFRESH_TOKEN` de Coolify après la bascule. Conserver `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` pour la connexion des membres et le callback `https://VOTRE_HOTE/auth/auth/google_oauth2/callback`.
 
-Pour diagnostiquer un refus OAuth depuis le terminal du conteneur `web` ou `jobs` dans Coolify, exécuter `bin/rails seos:mail:check`. Cette commande renouvelle uniquement l’autorisation : elle n’envoie aucun e-mail et n’affiche aucun secret. Un succès ne prouve pas l’envoi ni la réception d’un message. `invalid_grant` indique que le jeton de renouvellement est refusé : vérifier s’il a expiré, a été révoqué ou appartient à un autre client OAuth, puis autoriser à nouveau la boîte expéditrice et remplacer `GMAIL_REFRESH_TOKEN`. `invalid_client` demande de vérifier le couple `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET`. Le jeton doit avoir été obtenu pour ce même couple ; ceux de la connexion Google restent indépendants.
+#### Suivi des envois
 
-Google limite à sept jours les jetons de renouvellement des applications OAuth externes restées en mode **Testing** lorsqu’elles demandent les scopes Gmail ([documentation Google](https://developers.google.com/identity/protocols/oauth2#expiration)). Vérifier le statut de publication et les exigences Google avant de renouveler un jeton de production. Après correction des variables, redémarrer `web` et `jobs`, relancer le diagnostic dans les deux conteneurs, puis renvoyer une confirmation et demander une récupération sur un compte de test pour vérifier leur réception. Un membre dont le compte a déjà été créé doit utiliser le renvoi de confirmation plutôt que recommencer l’inscription. Si Google a pu accepter un envoi mais que sa réponse est incertaine, la tâche vérifie le même identifiant de message ; elle n’effectue pas de second envoi à l’aveugle.
+`bin/rails seos:mail:status` affiche les compteurs Solid Queue et les envois d’authentification enregistrés sur 24 h sans se connecter à Gmail. Une acceptation SMTP ne garantit pas la réception. Les échecs de connexion temporaires et les refus temporaires explicites donnent lieu à cinq tentatives au maximum pour l’authentification et trois pour les notifications. Un refus d’authentification exige de vérifier les identifiants. Google révoque les mots de passe d’application lors d’un changement du mot de passe principal.
+
+Si la connexion est perdue pendant la transmission, le statut reste `uncertain`. SEOS bloque la réémission automatique du même message pour éviter un doublon. Vérifier les messages envoyés dans Gmail à l’aide de la recherche `rfc822msgid:IDENTIFIANT`. La vérification automatique par lecture de la boîte Gmail a été retirée. Les arguments des tâches d’authentification restent masqués dans les journaux.
 
 ## Bases et initialisation
 
@@ -221,7 +229,7 @@ openssl rand -hex 32
 
 Conserver ces valeurs entre les redéploiements et les sauvegarder séparément des données. Les clés de chiffrement d’origine sont nécessaires à la restauration des données chiffrées. `RAILS_MASTER_KEY` est nécessaire uniquement si des secrets sont lus dans les credentials Rails chiffrés.
 
-Renseigner l’hôte public sans protocole ni chemin, l’expéditeur autorisé et les trois identifiants Gmail. Ne pas définir `DATABASE_URL` pour cette stack : les quatre bases sont configurées avec les variables `POSTGRES_*`. Modifier `POSTGRES_PASSWORD` ne change pas le mot de passe d’un rôle PostgreSQL déjà créé dans un volume existant.
+Renseigner l’hôte public sans protocole ni chemin, l’adresse Gmail expéditrice et son mot de passe d’application. Ne pas définir `DATABASE_URL` pour cette stack : les quatre bases sont configurées avec les variables `POSTGRES_*`. Modifier `POSTGRES_PASSWORD` ne change pas le mot de passe d’un rôle PostgreSQL déjà créé dans un volume existant.
 
 ### Déployer dans Coolify
 

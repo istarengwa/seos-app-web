@@ -2,7 +2,7 @@ class NotificationEmailJob < ApplicationJob
   retry_on IOError, Timeout::Error, wait: :polynomially_longer, attempts: 3
   discard_on ActiveJob::DeserializationError
   def perform(notification)
-    if ActionMailer::Base.delivery_method == :gmail
+    if ActionMailer::Base.delivery_method == :gmail_smtp
       deliver_notice(notification)
     else
       notification.with_lock { deliver_notice(notification) }

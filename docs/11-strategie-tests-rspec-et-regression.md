@@ -192,7 +192,7 @@ Pour chaque action, tester au minimum : non connecté, mauvais membre, propriét
 - visiteur autorisé à écrire à l'équipe, jamais à un annonceur ;
 - Devise : inscription, confirmation, récupération, suspension et révocation ;
 - Google OmniAuth : succès, refus, state invalide, dissociation et scopes minimaux ;
-- Gmail API : succès, quota, timeout, retry idempotent et aucun secret loggé ;
+- SMTP Gmail : succès, quota, timeout, retry idempotent et aucun secret loggé ;
 - Geocoder : réponse, quota, panne, cache et coordonnées publiques arrondies ;
 - carte Leaflet non chargée si flag faux ;
 - Stripe : aucune route/CTA flag faux, webhook signé/idempotent flag actif et aucune écriture PS.

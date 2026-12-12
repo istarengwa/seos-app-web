@@ -296,7 +296,7 @@ Services attendus : `Seo::EvaluateIndexability`, `Seo::BuildStructuredData`, `Se
 | Authentification | Devise | Un seul modèle `User`, modules minimaux, RSpec complet |
 | Login social | Devise + OmniAuth Google | Google actif en premier ; scopes `openid/email/profile` minimaux |
 | Facebook | OmniAuth derrière flag off | Ne pas activer avant validation Ruby 3.4/Rails 8 et maintenance du provider |
-| E-mail | Gmail API via client Ruby Google | Action Mailer adapter, OAuth/Workspace, secrets hors base, retries idempotents |
+| E-mail | SMTP Gmail | Action Mailer, STARTTLS, secrets hors base, retries idempotents |
 | Géocodage | Gem `geocoder` | Adresse privée en entrée, résultat public arrondi/minimisé, cache et quotas |
 | Carte | Leaflet via Yarn/esbuild | Fournisseur de tuiles configurable ; détail seulement pour `in_person/hybrid`, résultats globaux `remote` sans marqueur, coupure totale avec le flag |
 | Vidéo | Active Storage + lecteur HTML5 | Aucun tiers ni cookie par défaut |
@@ -628,7 +628,7 @@ La maquette monolithique doit devenir des partials réutilisables : navigation, 
 
 1. RSpec, CI, stratégie visuelle et build JS/CSS unique.
 2. Devise, thème SEOS par défaut, layouts et composants fidèles à la maquette.
-3. Profil, rôles, permissions, Gmail API et tests d'autorisation.
+3. Profil, rôles, permissions, SMTP Gmail et tests d'autorisation.
 4. Catégories, blacklist, annonces, pièces jointes et pages publiques.
 5. SEO/Schema.org/GEO, sitemaps, canonical et page Contact.
 6. Studio UI/contenus, séparateurs organiques et feature flag Carte.
@@ -678,7 +678,7 @@ Pour le Trust Score, ajouter des tests de propriétés : résultat borné, recal
 ## Références techniques à vérifier au démarrage du code
 
 - [Devise — documentation et compatibilité Rails](https://github.com/heartcombo/devise)
-- [Google Workspace — client Ruby de l'API Gmail](https://developers.google.com/workspace/gmail/api/downloads)
+- [Google — mots de passe d’application](https://support.google.com/accounts/answer/185833?hl=fr)
 - [Geocoder — intégration Rails et fournisseurs](https://github.com/alexreisner/geocoder)
 - [OpenStreetMap Foundation — politique d'utilisation des tuiles](https://operations.osmfoundation.org/policies/tiles)
 - [Stripe — accepter des dons](https://support.stripe.com/questions/how-to-accept-donations-through-stripe)

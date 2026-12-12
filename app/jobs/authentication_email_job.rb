@@ -9,7 +9,7 @@ class AuthenticationEmailJob < ApplicationJob
     return unless current_token?(user, notification, args.first)
 
     message = user.send(:devise_mailer).public_send(notification, user, *args)
-    # Keep one identifier across retries so Gmail can reconcile an uncertain send.
+    # Keep one identifier across retries to prevent duplicate SMTP submissions.
     message.message.message_id = "auth-#{job_id}@#{ENV.fetch('SEOS_MAIL_DOMAIN', 'seos.test')}"
     message.deliver_now
   end

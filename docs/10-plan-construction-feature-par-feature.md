@@ -162,7 +162,7 @@ Tests de sortie : aucune route admin publique, permissions par section, filtres 
 |---|---|---|---|---|---|
 | Upload public interdit sauf flux précis | Uploads propres et notifications | Médias organisation | Logo/contenus autorisés | Échecs de jobs et audit selon droit | Audit global et politique de conservation |
 
-À construire : validation MIME/taille/nombre, réencodage et retrait EXIF, Solid Queue, e-mails transactionnels via Gmail API/client Ruby Google, idempotence, journal append-only, masquage des paramètres/credentials sensibles et alertes de panne.
+À construire : validation MIME/taille/nombre, réencodage et retrait EXIF, Solid Queue, e-mails transactionnels via SMTP Gmail, idempotence, journal append-only, masquage des paramètres/credentials sensibles et alertes de panne.
 
 Tests de sortie : faux MIME, fichier trop gros, job rejoué, e-mail échoué/repris, absence de secret dans logs, purge d'un blob orphelin et audit impossible à modifier.
 
@@ -602,7 +602,7 @@ Tests de sortie : parcours complet de chaque permission, données masquées, mot
 |---|---|---|---|---|---|
 | Pages rapides, indexation maîtrisée | Sessions et parcours accessibles | Même niveau de qualité | Aucun tracker imposé | Interface dense mais accessible | Rapports techniques et remédiation |
 
-À construire : CSP, en-têtes, rate limits, scans uploads, dépendances, sauvegarde/restauration, requêtes/index, images modernes, cache, budgets JS, Gmail API, Google OAuth, Geocoder/Leaflet, sitemaps des annonces, `noindex` profils initial, Schema.org sans PII, canonical/robots, GEO et WCAG 2.2 AA.
+À construire : CSP, en-têtes, rate limits, scans uploads, dépendances, sauvegarde/restauration, requêtes/index, images modernes, cache, budgets JS, SMTP Gmail, Google OAuth, Geocoder/Leaflet, sitemaps des annonces, `noindex` profils initial, Schema.org sans PII, canonical/robots, GEO et WCAG 2.2 AA.
 
 Tests de sortie : Brakeman, audit dépendances, performance des listes, sauvegarde restaurée, Gmail/provider en erreur, carte sans fournisseur, lecteur d'écran, zoom, reduced motion, pages 404/500, canonical/robots/Schema.org, crawlers recherche/entraînement et tentative de scraping limitée.
 
@@ -659,7 +659,7 @@ Pour chaque identifiant F-xxx :
 
 ## Décisions fermées et validations externes restantes
 
-Décisions produit fermées : France/français ; Devise + Google login ; Gmail API ; Geocoder + Leaflet ; vidéo interne ; analytics tiers off ; barèmes Points/niveaux administrables ; chaîne illimitée par défaut et configurable ; blacklist ; Contact équipe seulement ; SEO/Schema.org/GEO ; soutien Stripe dormant et séparé.
+Décisions produit fermées : France/français ; Devise + Google login ; SMTP Gmail ; Geocoder + Leaflet ; vidéo interne ; analytics tiers off ; barèmes Points/niveaux administrables ; chaîne illimitée par défaut et configurable ; blacklist ; Contact équipe seulement ; SEO/Schema.org/GEO ; soutien Stripe dormant et séparé.
 
 Les validations restantes ne sont pas des ambiguïtés produit mais des prérequis de mise en production :
 

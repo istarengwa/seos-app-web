@@ -3,14 +3,14 @@ require "rails_helper"
 RSpec.describe "Authentification pendant une panne Gmail", type: :request do
   around do |example|
     previous = ActionMailer::Base.delivery_method
-    ActionMailer::Base.delivery_method = :gmail
+    ActionMailer::Base.delivery_method = :gmail_smtp
     example.run
   ensure
     ActionMailer::Base.delivery_method = previous
   end
 
   before do
-    stub_request(:post, "https://oauth2.googleapis.com/token").to_return(status: 400, body: { error: "invalid_grant" }.to_json)
+    expect(Net::SMTP).not_to receive(:new)
   end
 
   it "crée le compte et met la confirmation en file sans attendre Gmail" do
@@ -19,7 +19,6 @@ RSpec.describe "Authentification pendant une panne Gmail", type: :request do
     user = User.find_by!(email: "nouveau@example.test")
     expect(user).to be_pending
     expect(AuthenticationEmailJob).to have_been_enqueued.with(user, "confirmation_instructions", kind_of(String), {})
-    expect(a_request(:post, "https://oauth2.googleapis.com/token")).not_to have_been_made
   end
 
   it "répond de la même façon aux récupérations connues ou inconnues, y compris via Turbo" do
@@ -31,7 +30,6 @@ RSpec.describe "Authentification pendant une panne Gmail", type: :request do
       expect(response.body).to include(I18n.t("devise.passwords.send_paranoid_instructions"))
     end
     expect(AuthenticationEmailJob).to have_been_enqueued.with(user, "reset_password_instructions", kind_of(String), {})
-    expect(a_request(:post, "https://oauth2.googleapis.com/token")).not_to have_been_made
   end
 
   it "met le renvoi de confirmation en file et affiche les instructions" do
