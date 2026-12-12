@@ -9,7 +9,8 @@ RSpec.describe "Étapes de création des annonces", type: :request do
     patch account_listing_path(draft, step: 2), params: { listing: { exchange_mode: "points" } }
     expect(response).to have_http_status(:unprocessable_content)
     expect(draft.reload.exchange_mode).to eq("gift")
-    patch account_listing_path(draft, step: 2), params: { listing: { exchange_mode: "points", estimated_points: 25 } }
+    fund_points(user, 30)
+    patch account_listing_path(draft, step: 2), params: { listing: { exchange_mode: "points", estimated_points: 30 } }
     expect(response).to have_http_status(:see_other)
     get edit_account_listing_path(draft, step: 3)
     expect(response.body).to include("Un coup de main pour apprendre la guitare")

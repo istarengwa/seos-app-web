@@ -16,6 +16,7 @@
 @import "./components/profile_menu.css";
 @import "./components/community.css";
 @import "./components/admin_workspace.css";
+@import "./components/admin_points_moderation.css";
 @import "./components/navigation.css";
 @import "./components/studio_review.css";
 .studio-motion { animation: studio-breathe 8s ease-in-out infinite alternate; }

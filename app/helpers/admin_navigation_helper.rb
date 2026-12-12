@@ -15,6 +15,7 @@ module AdminNavigationHelper
       ].compact },
       { label: "Outils", links: [
         (admin_nav_item("Fonctionnalités", admin_features_path, controller_path == "admin/features") if current_user.super_admin?),
+        (admin_nav_item("Règles des Points Services", admin_point_rules_path, controller_path == "admin/point_rules") if current_user.super_admin?),
         workbench_nav("Catégories", "categories"),
         (admin_nav_item("Éditeur visuel", admin_site_index_path, controller_path.in?(%w[admin/site admin/visual_studio])) if current_user.super_admin?),
         (admin_nav_item("Page partenaires", edit_admin_partnership_page_path, controller_path == "admin/partnership_pages") if current_user.super_admin?),

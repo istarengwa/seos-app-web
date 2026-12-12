@@ -58,7 +58,8 @@ module Points
           next unless referral.referred_user.active? && referral.referred_user.confirmed?
           next unless (Referrals.partners(referral.referred_user) - Referral.where(referred_user: referral.referred_user).pluck(:referrer_id)).size >= 2
           key = referral.referral_link_id ? "referral:#{referral.id}" : "referral_quest:#{user.id}"
-          grant!(user: user, amount: 15, key: key, kind: "referral_reward", source: referral, rule: rule, reason: "Quête de parrain principal qualifiée", defer: true)
+          source_rule = PointRuleVersion.current("engagement", at: referral.qualified_at) || rule
+          grant!(user: user, amount: source_rule.configuration.fetch("referral"), key: key, kind: "referral_reward", source: referral, rule: source_rule, reason: "Quête de parrain principal qualifiée", defer: true)
         end
         cycles!(user, rule)
       end

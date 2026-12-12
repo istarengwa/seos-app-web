@@ -1,0 +1,12 @@
+.point-rules-form h2 { font-size:1.7rem; }
+.point-rules-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.point-rules-form fieldset { margin:24px 0; padding:20px; border:1px solid var(--line); border-radius:14px; }
+.point-rules-form legend { padding:0 8px; font-weight:700; color:var(--deep); }
+.point-rules-form .point-rules-grid .form-field { margin:0; }
+.point-rule-simulation { padding:18px; margin-block:16px; border:1px solid #c7dde2; border-radius:12px; background:#eef7f9; }
+.point-rule-versions article { margin-block:20px; }
+.point-rule-versions h3 { margin:0; }
+.admin-overview-tabs { display:flex; flex-wrap:wrap; gap:8px; padding:8px; margin:24px 0; border:1px solid var(--line); border-radius:16px; background:var(--white); }
+.admin-overview-tabs a { display:flex; align-items:center; min-height:44px; padding:10px 16px; border-radius:10px; text-decoration:none; color:var(--deep); font-weight:700; font-size:.85rem; }
+.admin-overview-tabs a[aria-current=page] { background:var(--deep); color:var(--white); }
+@media(max-width:800px) { .point-rules-grid { grid-template-columns:minmax(0,1fr); } }

@@ -8,6 +8,7 @@ class Exchanges
       existing = listing.service_requests.where(requester: actor, status: %w[pending accepted scheduled awaiting_confirmation disputed]).first
       return existing if existing && existing.current_status != "expired"
       existing&.update!(status: :expired)
+      Points::Budget.require!(actor.id, listing.estimated_points) if listing.exchange_mode_points? && listing.intent_offer?
       request = listing.service_requests.create!(requester: actor, provider: listing.user, expires_at: 14.days.from_now)
       record!(request, actor, "created", "Demande envoyée")
       request
@@ -28,6 +29,10 @@ class Exchanges
         require_status!(request, "pending")
         raise Invalid, "L’annonce est fermée" unless request.listing.publicly_visible?
         raise Invalid, "La prise de contact est bloquée" if request.blocked?
+        if action == "accept" && request.listing.exchange_mode_points?
+          payer_id = request.listing.intent_offer? ? request.requester_id : request.provider_id
+          Points::Budget.require!(payer_id, request.listing.estimated_points)
+        end
         request.status = action == "accept" ? "accepted" : "declined"
       when "propose"
         require_status!(request, "accepted", "scheduled")
@@ -36,17 +41,18 @@ class Exchanges
         raise Invalid, "Choisissez une date future et un lieu ou moyen de réalisation" unless date && date > Time.current && terms[:location].present?
         mode = terms[:mode].to_s
         raise Invalid, "Mode de réalisation invalide" unless %w[in_person remote hybrid].include?(mode)
-        points = Integer(terms[:points], exception: false)
-        raise Invalid, "Le montant doit être un entier positif" if request.listing.exchange_mode_points? && (!points || !(1..999_999).cover?(points))
+        points = Integer(terms[:points].to_s, 10, exception: false)
+        raise Invalid, "Le montant doit être un multiple de 10 PS, entre 10 et #{Points::Budget::MAXIMUM}." if request.listing.exchange_mode_points? && !Points::Budget.valid_amount?(points)
         raise Invalid, "Cet échange ne prévoit pas de points" if !request.listing.exchange_mode_points? && terms[:points].present?
         raise Invalid, "Précisez les compétences échangées" if request.listing.exchange_mode_barter? && terms[:consideration].blank?
-        request.agreement = { "scheduled_at" => date.iso8601, "location" => terms[:location].to_s.first(200), "mode" => mode, "points" => points, "consideration" => terms[:consideration].to_s.first(500) }
-        request.agreement["exchange_mode"] = request.listing.exchange_mode
+        agreement = { "scheduled_at" => date.iso8601, "location" => terms[:location].to_s.first(200), "mode" => mode, "points" => points, "consideration" => terms[:consideration].to_s.first(500), "exchange_mode" => request.listing.exchange_mode }
         if request.listing.exchange_mode_points?
           valuation = PointRuleVersion.current("valuation") || raise(Invalid, "Un barème indicatif doit être publié avant un accord en points.")
           payer, payee = request.listing.intent_offer? ? [ request.requester_id, request.provider_id ] : [ request.provider_id, request.requester_id ]
-          request.agreement.merge!("payer_id" => payer, "payee_id" => payee, "valuation_version_id" => valuation.id)
+          Points::Budget.require!(payer, points)
+          agreement.merge!("payer_id" => payer, "payee_id" => payee, "valuation_version_id" => valuation.id, "points_step" => Points::Budget::STEP)
         end
+        request.agreement = agreement
         request.agreement_version += 1
         request.proposed_by = actor
         request.requester_agreed_at = request.provider_agreed_at = nil
@@ -57,6 +63,7 @@ class Exchanges
         require_status!(request, "accepted")
         raise Invalid, "Cet accord a changé ; relisez-le avant de confirmer" unless request.agreement_version.positive? && version.to_i == request.agreement_version
         raise Invalid, "La prise de contact est bloquée" if request.blocked?
+        Points::Budget.require!(request.agreement["payer_id"], request.agreement["points"]) if request.agreement["points"].present?
         request.public_send("#{side}_agreed_at=", Time.current)
         request.status = "scheduled" if request.agreed?
       when "confirm"
@@ -67,6 +74,7 @@ class Exchanges
           raise Invalid, "Relisez le montant et confirmez la version actuelle de l’accord." unless version.to_i == request.agreement_version && request.agreement["exchange_mode"] == "points"
         end
         return request if request.public_send("#{side}_confirmed_at")
+        Points::Budget.require!(request.agreement["payer_id"], request.agreement["points"]) if request.agreement["points"].present?
         request.public_send("#{side}_confirmed_at=", Time.current)
         request.status = "awaiting_confirmation"
         if request.requester_confirmed_at && request.provider_confirmed_at

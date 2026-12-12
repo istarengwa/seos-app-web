@@ -30,10 +30,14 @@ class Listing < ApplicationRecord
   validate -> { validate_public_text(:title, :description, :availability, :city) }
   validates :title, :description, :category, presence: true, on: [ :publication, :moderated_publication ]
   validate :publication_rules, on: [ :publication, :moderated_publication ]
+  validate :points_amount_and_budget
   scope :public_candidates, -> { published.joins(:user, :category).where(users: { status: :active }, categories: { active: true }).where.not(users: { confirmed_at: nil }) }
   def publicly_visible?
     published? && !moderation_hold? && user.active_for_authentication? && user.profile&.published? && category&.publishable? &&
-      (!organization || organization.verified?) && !expired?
+      (!organization || organization.verified?) && !expired? && points_available?
+  end
+  def points_available?
+    !exchange_mode_points? || (Points::Budget.valid_amount?(estimated_points) && (!intent_request? || Points::Budget.balance(user_id) >= estimated_points))
   end
   def expired? = expires_at.present? && expires_at <= Time.current
   def public_coordinates
@@ -46,6 +50,15 @@ class Listing < ApplicationRecord
   def location_label = service_location_mode_remote? ? "À distance — France" : city
   def to_param = slug
   private
+  def points_amount_and_budget
+    return unless exchange_mode_points? && estimated_points.present?
+    changing_terms = new_record? || will_save_change_to_estimated_points? || will_save_change_to_intent? || will_save_change_to_exchange_mode? || %i[publication moderated_publication].include?(validation_context)
+    return unless changing_terms
+    errors.add(:estimated_points, "doit être un multiple de 10 PS, entre 10 et #{Points::Budget::MAXIMUM}") unless Points::Budget.valid_amount?(estimated_points)
+    if intent_request? && estimated_points.is_a?(Integer) && Points::Budget.balance(user_id) < estimated_points
+      errors.add(:estimated_points, "dépasse le solde disponible du compte qui publie l’annonce. Réduisez le montant ou choisissez un autre mode d’échange.")
+    end
+  end
   def publication_rules
     errors.add(:base, "Complétez et publiez votre profil avant votre annonce") unless user.profile&.published?
     errors.add(:category, "est indisponible") unless category&.publishable?

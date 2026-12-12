@@ -44,6 +44,7 @@ RSpec.describe "Portefeuille et administration des points", type: :request do
 
   it "confirme le montant en navigateur HTTP et affiche le solde prévisionnel puis l’écriture" do
     request = points_exchange(payer: user)
+    Points::Ledger.post!(debit: PointAccount.for!(user), credit: PointAccount.system!, amount: 20, key: "spent-before-view", kind: "admin_adjustment", source: user, reason: "Autre dépense")
     login user
     get account_service_request_path(request)
     expect(response.body).to include("solde est insuffisant", "transfert de 20 PS")

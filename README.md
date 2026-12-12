@@ -85,6 +85,10 @@ La **Vue d’ensemble** de l’administration comporte les onglets **Activité**
 
 Les moteurs de recherche et robots d’IA peuvent parcourir les pages publiques par défaut. Cette configuration est définie dans le code ; les espaces privés et les aperçus administratifs restent exclus.
 
+**Règles des Points Services**, également réservé au super administrateur, propose deux rubriques : récompenses et plafonds, puis barème indicatif des services. Une nouvelle version est simulée avant confirmation ; elle peut s’appliquer dès publication ou à une date future. L’historique, les montants déjà crédités et les accords existants sont conservés. Le montant du parrainage suit désormais le barème applicable, y compris dans les informations affichées aux membres.
+
+Les nouveaux prix de services et accords se choisissent par multiples de **10 PS**. Une demande d’aide en PS doit être couverte par le solde de son auteur ; si celui-ci baisse, l’annonce est masquée du catalogue jusqu’à ce que le budget soit à nouveau suffisant. Une offre de service peut être publiée sans solde : c’est la personne qui demande ce service qui doit disposer des PS. Les contrôles sont répétés à la prise de contact, à l’acceptation, à la négociation et aux confirmations ; le débit final reste atomique. Les anciens montants d’annonces hors de ce pas doivent être actualisés avant de redevenir disponibles ; les accords déjà enregistrés restent inchangés.
+
 ### Activer ou désactiver des fonctionnalités
 
 Le super administrateur dispose de **Fonctionnalités** dans le menu Outils. Associations, quêtes, chaînes, parrainage, témoignages, mises en avant, Voyage solidaire, carte, journal et connexion Google peuvent être activés ou désactivés séparément. Chaque changement passe par une prévisualisation de ses conséquences, un motif et une confirmation ; l’historique conserve l’auteur et la date.

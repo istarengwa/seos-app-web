@@ -71,9 +71,11 @@ RSpec.describe Exchanges, :"F-020", :"F-021", :"F-022", type: :service do
 
   it "valide les montants PS et la contrepartie du troc" do
     point_rules
+    fund_points(requester, 20)
     listing.update!(exchange_mode: "points", estimated_points: 20)
     transition("accept")
     expect { propose(points: "0") }.to raise_error(Exchanges::Invalid)
+    expect { propose(points: "25") }.to raise_error(Exchanges::Invalid)
     propose(points: "20")
     expect(request.agreement["points"]).to eq(20)
     listing.update!(exchange_mode: "barter")

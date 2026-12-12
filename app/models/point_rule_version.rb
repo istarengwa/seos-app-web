@@ -40,7 +40,7 @@ class PointRuleVersion < ApplicationRecord
         else
           value.is_a?(Integer) && (1..10_000).cover?(value)
         end
-      } && configuration["silver_after"] < configuration["gold_after"] && configuration["referral"] == 15 && configuration["chain_monthly_cap"] <= configuration["monthly_cap"]
+      } && configuration["silver_after"] < configuration["gold_after"] && configuration["chain_monthly_cap"] <= configuration["monthly_cap"]
     when "valuation"
       brackets = configuration["brackets"]
       configuration.keys == [ "brackets" ] && brackets.is_a?(Array) && (1..200).cover?(brackets.size) && brackets.each_with_index.all? { |row, index|

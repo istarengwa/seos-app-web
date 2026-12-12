@@ -79,6 +79,7 @@ Rails.application.routes.draw do
     resource :reauthentication, path: "verification", only: [ :new, :create ]
   end
   namespace :admin do
+    resources :point_rules, path: "regles-points", only: %i[index create]
     resources :section_templates, path: "modeles-sections", only: %i[index create update destroy] do
       patch :restore, on: :member
     end
