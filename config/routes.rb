@@ -80,6 +80,11 @@ Rails.application.routes.draw do
   end
   namespace :admin do
     resources :point_rules, path: "regles-points", only: %i[index create]
+    resources :conversations, path: "conversations/:kind", only: %i[index show] do
+      post :reveal, on: :member
+      post :moderate, on: :member
+      get "pieces-jointes/:message_id", action: :attachment, on: :member, as: :attachment
+    end
     resources :section_templates, path: "modeles-sections", only: %i[index create update destroy] do
       patch :restore, on: :member
     end

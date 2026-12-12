@@ -10,6 +10,7 @@ module AdminNavigationHelper
       { label: "Communauté", links: [
         (nav_if("Associations & missions", admin_network_index_path, %w[organizations.read organizations.manage organizations.legal missions.manage], "admin/network") if current_user.super_admin? || AppFeatures.enabled?("associations")),
         workbench_nav("Échanges", "echanges"),
+        (admin_nav_item("Conversations privées", admin_conversations_path(kind: "services"), controller_path == "admin/conversations") if current_user.super_admin?),
         workbench_nav("Signalements", "signalements"),
         nav_if("Confiance", admin_trust_index_path, %w[trust.read trust.manage trust.risk], "admin/trust")
       ].compact },
