@@ -69,6 +69,10 @@ class User < ApplicationRecord
 
   protected
 
+  def send_devise_notification(notification, *args)
+    AuthenticationEmailJob.perform_later(self, notification.to_s, *args)
+  end
+
   def after_confirmation
     update!(status: :active) if pending?
     Referrals.activate_pending!(self) if pending_referral_link_id

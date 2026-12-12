@@ -9,8 +9,15 @@ module SeosMail
     def initialize(settings = {})
       @settings = settings
     end
+    def check_authorization!
+      access_token
+      true
+    end
     def deliver!(mail)
       mail.message_id ||= "#{SecureRandom.uuid}@#{ENV.fetch('SEOS_MAIL_DOMAIN', 'seos.test')}"
+      return if ::MailDelivery.exists?(message_id: mail.message_id, status: "sent")
+      # Authentication failures happen before any send attempt and can be retried.
+      token = access_token
       record = nil
       created = false
       ::MailDelivery.transaction(requires_new: true) do
@@ -21,7 +28,6 @@ module SeosMail
         end
       end
       return if record.status == "sent"
-      token = access_token
       unless created
         response = api(:get, "https://gmail.googleapis.com/gmail/v1/users/me/messages?q=#{URI.encode_www_form_component("rfc822msgid:#{mail.message_id}")}", token)
         found = response.fetch("messages", []).first
@@ -36,8 +42,15 @@ module SeosMail
     def access_token
       uri = URI("https://oauth2.googleapis.com/token")
       request = Net::HTTP::Post.new(uri)
-      request.set_form_data(client_id: ENV.fetch("GMAIL_CLIENT_ID"), client_secret: ENV.fetch("GMAIL_CLIENT_SECRET"), refresh_token: ENV.fetch("GMAIL_REFRESH_TOKEN"), grant_type: "refresh_token")
-      perform(uri, request).fetch("access_token")
+      credentials = %w[GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN].map do |key|
+        value = ENV.fetch(key) { nil }
+        raise ProviderError, "Configuration Gmail incomplète : #{key}." if value.blank?
+        value
+      end
+      request.set_form_data(client_id: credentials[0], client_secret: credentials[1], refresh_token: credentials[2], grant_type: "refresh_token")
+      token = perform(uri, request)["access_token"]
+      raise ProviderError, "Réponse d’authentification Gmail invalide." unless token.is_a?(String) && token.present?
+      token
     end
     def api(method, url, token, payload = nil)
       uri = URI(url)
@@ -49,10 +62,22 @@ module SeosMail
     end
     def perform(uri, request)
       response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 15, write_timeout: 15) { |http| http.request(request) }
-      raise ProviderError, "Le fournisseur de messagerie a refusé la requête (#{response.code})." unless response.is_a?(Net::HTTPSuccess)
+      unless response.is_a?(Net::HTTPSuccess)
+        stage = uri.host == "oauth2.googleapis.com" ? "authentification Gmail" : "API Gmail"
+        raise ProviderError, "Échec #{stage} (HTTP #{response.code}#{error_code(response.body)})."
+      end
       JSON.parse(response.body)
     rescue JSON::ParserError, KeyError
       raise ProviderError, "Réponse de messagerie invalide."
+    end
+    def error_code(body)
+      data = JSON.parse(body)
+      error = data.is_a?(Hash) ? data["error"] : nil
+      code = error.is_a?(Hash) ? error.dig("errors", 0, "reason") : error
+      allowed = %w[invalid_grant invalid_client unauthorized_client invalid_request invalid_scope access_denied authError forbidden insufficientPermissions accessNotConfigured rateLimitExceeded userRateLimitExceeded dailyLimitExceeded backendError]
+      allowed.include?(code) ? " ; #{code}" : ""
+    rescue JSON::ParserError, TypeError
+      ""
     end
   end
 end
