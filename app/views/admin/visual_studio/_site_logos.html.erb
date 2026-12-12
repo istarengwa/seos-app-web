@@ -1,0 +1,15 @@
+<div class="studio-simple-controls studio-site-logos">
+  <% { "header" => ["Barre de navigation", "navigation"], "footer" => ["Pied de page", "pied de page"] }.each do |area, (title, label)| %>
+    <% chrome = @source.chrome(area) %>
+    <fieldset data-site-logo-card="<%= area %>"><legend>Logo · <%= title %></legend>
+      <div class="studio-logo-preview studio-logo-preview--<%= area %>"><%= image_tag site_image_path(chrome["logo"]), alt: chrome["alt"], data: { site_logo_preview: area } %></div>
+      <label for="studio-logo-<%= area %>">Image du logo de <%= label %></label><select id="studio-logo-<%= area %>" data-site-logo="<%= area %>"></select>
+      <label for="studio-logo-description-<%= area %>">Description du logo de <%= label %></label><input id="studio-logo-description-<%= area %>" type="text" maxlength="200" data-site-logo-alt="<%= area %>" value="<%= chrome['alt'] %>" placeholder="Ex. : SEOS — l’entraide près de chez vous">
+      <p class="studio-control-help">Cette description est lue par les lecteurs d’écran.</p>
+      <label class="studio-logo-upload-label" for="studio-logo-file-<%= area %>">Importer un logo de <%= label %><input id="studio-logo-file-<%= area %>" class="studio-logo-file" type="file" accept="image/png,image/jpeg,image/webp" data-site-logo-upload="<%= area %>"></label>
+      <p class="studio-control-help">PNG, JPEG ou WebP · 5 Mo maximum. La transparence est conservée.</p>
+      <div class="studio-logo-actions"><button type="button" data-site-logo-reveal="<%= area %>">Voir dans la page</button><button type="button" data-site-logo-reset="<%= area %>">Rétablir le logo SEOS</button></div>
+      <p class="studio-logo-status" data-site-logo-status="<%= area %>" role="status" aria-live="polite"></p>
+    </fieldset>
+  <% end %>
+</div>

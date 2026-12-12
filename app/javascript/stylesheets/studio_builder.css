@@ -423,3 +423,14 @@
 .studio-template-record-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .studio-template-empty { padding: 16px; background: #e8f2f4; border-radius: 12px; }
 @media (max-width: 640px) { .studio-template-dialog { padding: 20px; } }
+.studio-site-logos fieldset { padding: 14px; }
+.studio-logo-preview { display: grid; min-height: 96px; place-items: center; margin: 0 0 16px; padding: 16px; border: 1px solid #cadde3; border-radius: 10px; background: #fbfaf4; }
+.studio-logo-preview--footer { background: #002f40; }
+.studio-logo-preview img { display: block; width: 160px; height: 64px; object-fit: contain; }
+.studio-site-logos .studio-logo-upload-label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 12px 0 8px; padding: 10px; border: 1px solid #91b3c0; border-radius: 8px; background: #e8f2f4; color: #004961; cursor: pointer; }
+.studio-logo-upload-label:focus-within { outline: 3px solid #007c9d; outline-offset: 3px; }
+.studio-site-logos .studio-logo-file { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 44px; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.studio-logo-actions { display: grid; gap: 8px; }
+.studio-logo-actions button { min-height: 44px; padding: 10px; border: 1px solid #91b3c0; border-radius: 8px; background: #fff; color: #004961; font: 700 12px/1.4 var(--font-body,sans-serif); cursor: pointer; }
+.studio-logo-status { color: #355a66; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.studio-logo-status[data-state=error] { color: #a52132; }

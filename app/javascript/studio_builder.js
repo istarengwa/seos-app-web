@@ -9,6 +9,7 @@ import { outlineOptions, outlineLabel, installPageOutline } from "./studio_page_
 import { registerCustomSection, customSectionHtml, customSectionCanvasCss, insertionTarget, installSectionControls } from "./studio_section_controls"
 import { installSiteTypography } from "./studio_typography"
 import { installSectionTemplates } from "./studio_section_templates"
+import { installSiteLogos } from "./studio_logos"
 
 const root = document.querySelector("[data-studio-builder]")
 
@@ -21,8 +22,14 @@ if (root) {
   installRetention(root, csrf)
   let dirty = false
   let saving = false
+  let logoUploading = false
   let ready = false
   let baseline = ""
+  const updateActions = () => {
+    saveButton.disabled = saving || logoUploading
+    root.querySelector("[data-studio-pages]").disabled = saving || logoUploading
+    root.querySelector("[data-studio-review]").disabled = saving || logoUploading
+  }
 
   const esc = value => String(value || "").replace(/[&<>\"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character])
   const svgIcon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
@@ -113,6 +120,11 @@ if (root) {
     plugins: [instance => {
       registerWave(instance)
       registerCustomSection(instance)
+      instance.DomComponents.addType("studio-logo", {
+        extend: "image",
+        isComponent: element => element.hasAttribute?.("data-studio-logo"),
+        model: { defaults: { name: "Logo du site", selectable: true, stylable: false, resizable: false, draggable: false, droppable: false, editable: false, removable: false, copyable: false, traits: [] } }
+      })
       instance.DomComponents.addType("studio-page", {
         isComponent: element => element.hasAttribute?.("data-studio-page"),
         model: { defaults: { selectable: false, hoverable: false, draggable: false, removable: false, copyable: false } }
@@ -155,6 +167,7 @@ if (root) {
   Object.entries(config.templates).filter(([key]) => !["heading", "paragraph", "image", "button", "divider", "spacer", "text", "blank-section"].includes(key)).forEach(([key, value]) => addBlock(`preset-${key}`, value.name, value.html, categoryFor(key), "section"))
 
   const switchPanel = name => {
+    if (name === "settings" && editor.getSelected()?.getAttributes()["data-studio-logo"]) name = "theme"
     root.querySelectorAll("[data-studio-tab]").forEach(button => button.classList.toggle("is-active", button.dataset.studioTab === name))
     root.querySelectorAll("[data-studio-panel]").forEach(panel => { panel.hidden = panel.dataset.studioPanel !== name; panel.classList.toggle("is-active", !panel.hidden) })
   }
@@ -174,6 +187,12 @@ if (root) {
 
   installPageOutline(editor, root, config)
   editor.on("component:selected", (component, options = {}) => {
+    const logoArea = component.getAttributes()["data-studio-logo"]
+    if (logoArea) {
+      switchPanel("theme")
+      root.querySelector(`[data-site-logo-card="${logoArea}"]`).scrollIntoView({ block: "nearest" })
+      return
+    }
     const dynamicLabel = component.getAttributes()["data-studio-dynamic"]
     const label = isWave(component) ? "Vague de séparation" : outlineLabel(component, config)
     root.querySelector("[data-studio-selection-name]").textContent = label.charAt(0).toUpperCase() + label.slice(1)
@@ -189,7 +208,7 @@ if (root) {
     const html = new DOMParser().parseFromString(editor.getHtml(), "text/html")
     html.querySelectorAll("[data-studio-chrome]").forEach(node => node.remove())
     html.querySelectorAll("[id]").forEach(node => { if (/^i[a-z0-9]+$/.test(node.id) && !originalIds.has(node.id)) node.removeAttribute("id") })
-    return JSON.stringify([html.body.innerHTML, (editor.getCss() || "").replace(/[^{}]+\{\s*\}/g, ""), config.settings.legal_documents || {}, config.settings.tokens || {}])
+    return JSON.stringify([html.body.innerHTML, (editor.getCss() || "").replace(/[^{}]+\{\s*\}/g, ""), config.settings.legal_documents || {}, config.settings.tokens || {}, config.settings.site?.header || {}, config.settings.site?.footer || {}])
   }
   const refreshDirty = () => {
     if (!ready) return
@@ -205,6 +224,7 @@ if (root) {
   installControls(editor, root)
   installSectionControls(editor, root)
   installSiteTypography(editor, root, config, refreshDirty)
+  installSiteLogos(editor, root, config, refreshDirty, busy => { logoUploading = busy; updateActions() })
   installLegalEditor(root, config, editor, refreshDirty)
   const featureBinding = root.querySelector("[data-studio-feature-binding]")
   Object.entries(config.featureBindings).forEach(([key, label]) => featureBinding.add(new Option(label, key)))
@@ -290,11 +310,9 @@ if (root) {
   })
 
   const save = async () => {
-    if (saving) return null
+    if (saving || logoUploading) return null
     saving = true
-    saveButton.disabled = true
-    pages.disabled = true
-    root.querySelector("[data-studio-review]").disabled = true
+    updateActions()
     saveButton.textContent = "Enregistrement…"
     status.textContent = "Enregistrement…"
     const savedSnapshot = snapshot()
@@ -315,9 +333,13 @@ if (root) {
       if (!response.ok) throw new Error(result.error || "Impossible d’enregistrer")
       const pendingLegalDocuments = config.settings.legal_documents
       const pendingTokens = config.settings.tokens
+      const pendingHeader = config.settings.site?.header
+      const pendingFooter = config.settings.site?.footer
       config.digest = result.digest; config.save = result.save; config.review = result.review; config.settings = settings
       config.settings.legal_documents = pendingLegalDocuments
       config.settings.tokens = pendingTokens
+      if (pendingHeader) config.settings.site.header = pendingHeader
+      if (pendingFooter) config.settings.site.footer = pendingFooter
       baseline = savedSnapshot; refreshDirty(); if (!dirty) status.textContent = "Modifications enregistrées"
       window.history.replaceState({}, "", result.url + `?page=${encodeURIComponent(config.page)}`)
       return result
@@ -325,15 +347,13 @@ if (root) {
       status.textContent = error.message; status.dataset.state = "error"; return null
     } finally {
       saving = false
-      saveButton.disabled = false
-      pages.disabled = false
-      root.querySelector("[data-studio-review]").disabled = false
+      updateActions()
       saveButton.textContent = "Enregistrer"
     }
   }
   saveButton.addEventListener("click", save)
   root.querySelector("[data-studio-review]").addEventListener("click", async () => { const result = await save(); if (result && !dirty) window.location.assign(result.review) })
-  window.addEventListener("beforeunload", event => { if (ready && snapshot() !== baseline) event.preventDefault() })
+  window.addEventListener("beforeunload", event => { if (logoUploading || (ready && snapshot() !== baseline)) event.preventDefault() })
   editor.on("load", () => {
     const protect = component => {
       component.set({ selectable: false, hoverable: false, layerable: false, draggable: false, droppable: false, editable: false, copyable: false, removable: false, stylable: false })

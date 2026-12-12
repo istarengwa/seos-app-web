@@ -85,6 +85,7 @@ Rails.application.routes.draw do
       post :moderate, on: :member
       get "pieces-jointes/:message_id", action: :attachment, on: :member, as: :attachment
     end
+    resources :studio_assets, path: "medias-studio", only: :create
     resources :section_templates, path: "modeles-sections", only: %i[index create update destroy] do
       patch :restore, on: :member
     end
