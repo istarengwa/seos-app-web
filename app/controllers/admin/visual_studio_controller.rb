@@ -38,6 +38,7 @@ module Admin
         defaultFonts: StudioVersion::DEFAULT_FONTS,
         logoImages: logo_options.to_h { |label, value| [ value, { label: label, url: helpers.site_image_path(value) } ] },
         logoDefaults: %w[header footer].to_h { |area| [ area, SiteDesign::CHROME.fetch(area).slice("logo", "alt") ] },
+        navigation: navigation_data,
         logoUploadUrl: admin_studio_assets_path,
         sectionTemplatesUrl: admin_section_templates_path,
         enabledFeatures: AppFeatures::DEFINITIONS.keys.to_h { |key| [ key, AppFeatures.enabled?(key) ] },
@@ -140,6 +141,28 @@ module Admin
       StudioVersion.new(author: current_user, name: "Aperçu privé", settings: settings).tap(&:validate!)
     rescue JSON::ParserError
       raise Exchanges::Invalid, "Le contenu de la copie est illisible."
+    end
+
+    def navigation_data
+      header = @source.chrome("header").fetch("links")
+      footer = SiteNavigation.footer(@source.chrome("footer"))
+      destinations = @source.available_pages.map do |slug|
+        page = @source.site.dig("pages", slug) || SiteDesign.default_page(slug)
+        url = case slug
+        when "home" then root_path
+        when "annonces", "listings" then listings_path
+        else SiteDesign.page_paths(slug).find { |path| path == "/#{slug}" } || SiteDesign.page_paths(slug).first
+        end
+        SiteNavigation.link(page.fetch("title"), url)
+      end.uniq { |item| item["url"] }
+      candidates = (SiteNavigation.leaves(header) + SiteNavigation.leaves(footer) + destinations).map { |item| item.fetch("url") }.uniq
+      {
+        header: header, footer: footer, destinations: destinations,
+        visible: candidates.to_h { |url| [ url, helpers.app_feature_link_visible?(url) ] },
+        footerUrls: SiteNavigation.leaves(footer).to_h { |item| [ item["url"], helpers.unified_legal_url(item["url"]) ] },
+        requiredFooter: SiteNavigation.required_footer_paths,
+        limit: SiteNavigation::LIMIT, groupLimit: SiteNavigation::GROUP_LIMIT
+      }
     end
 
     def builder_canvas_for(page, slug)

@@ -1,4 +1,7 @@
+import { installSiteNavigation } from "./studio_navigation"
+import { installStudioAccordions } from "./studio_accordions"
 import grapesjs from "grapesjs"
+import { installStudioMediaControls, registerStudioNativeVideo } from "./studio_media_controls"
 import "grapesjs/dist/css/grapes.min.css"
 import "./stylesheets/studio_builder.css"
 import french from "grapesjs/locale/fr.mjs"
@@ -62,7 +65,7 @@ if (root) {
     ["button", "Bouton", '<a class="btn btn-deep" href="/contact">Votre bouton</a>', "Éléments"],
     ["card", "Carte", '<article class="studio-card"><h3>Titre de la carte</h3><p>Présentez une information importante.</p><a href="/contact">En savoir plus</a></article>', "Éléments"],
     ["callout", "Encadré important", '<aside class="studio-callout"><strong>À retenir</strong><p>Ajoutez une information à mettre particulièrement en valeur.</p></aside>', "Éléments"],
-    ["accordion", "Accordéon", '<details class="studio-accordion"><summary>Question ou information</summary><div><p>Le contenu détaillé apparaît à l’ouverture.</p></div></details>', "Éléments"],
+    ["accordion", "FAQ / Question-réponse", '<details class="studio-accordion" data-studio-faq="true"><summary>Votre question</summary><div data-studio-faq-answer="true"><p>Votre réponse</p></div></details>', "Éléments"],
     ["stats", "Chiffres clés", '<div class="studio-stats"><div><strong>1 200</strong><span>Membres</span></div><div><strong>340</strong><span>Services rendus</span></div><div><strong>86</strong><span>Villes</span></div></div>', "Éléments"],
     ["divider", "Séparateur", "<hr>", "Éléments"],
     ["spacer", "Espace", '<div style="min-height:80px"></div>', "Éléments"],
@@ -118,6 +121,7 @@ if (root) {
     },
     panels: { defaults: [] },
     plugins: [instance => {
+      registerStudioNativeVideo(instance)
       registerWave(instance)
       registerCustomSection(instance)
       instance.DomComponents.addType("studio-logo", {
@@ -186,6 +190,7 @@ if (root) {
   root.querySelectorAll("[data-settings-tab]").forEach(button => button.addEventListener("click", () => setSettingsTab(button.dataset.settingsTab)))
 
   installPageOutline(editor, root, config)
+  installStudioAccordions(editor, root)
   editor.on("component:selected", (component, options = {}) => {
     const logoArea = component.getAttributes()["data-studio-logo"]
     if (logoArea) {
@@ -224,8 +229,10 @@ if (root) {
   installControls(editor, root)
   installSectionControls(editor, root)
   installSiteTypography(editor, root, config, refreshDirty)
+  installSiteNavigation(editor, root, config, refreshDirty)
   installSiteLogos(editor, root, config, refreshDirty, busy => { logoUploading = busy; updateActions() })
   installLegalEditor(root, config, editor, refreshDirty)
+  installStudioMediaControls(editor, root, config)
   const featureBinding = root.querySelector("[data-studio-feature-binding]")
   Object.entries(config.featureBindings).forEach(([key, label]) => featureBinding.add(new Option(label, key)))
   editor.on("component:selected", component => { featureBinding.value = component.getAttributes()["data-app-feature"] || "" })
@@ -336,6 +343,7 @@ if (root) {
       const pendingHeader = config.settings.site?.header
       const pendingFooter = config.settings.site?.footer
       config.digest = result.digest; config.save = result.save; config.review = result.review; config.settings = settings
+      root.querySelector("[data-studio-try-draft]").href = result.preview
       config.settings.legal_documents = pendingLegalDocuments
       config.settings.tokens = pendingTokens
       if (pendingHeader) config.settings.site.header = pendingHeader

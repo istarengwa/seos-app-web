@@ -2,23 +2,32 @@
   <details class="studio-section-settings" data-section-controls hidden><summary>Couleurs de la section</summary><div class="studio-section-settings-body">
     <p class="studio-control-help" data-section-name></p>
     <label>Palette du fond<select data-section-palette><option value="">Couleur personnalisée</option><%= options_for_select(StudioVersion::COLORS.map { |key, color| [SiteHelper::COLOR_NAMES.fetch(key), @source.tokens.fetch(key, color)] }) %></select></label>
-    <label>Fond de la section<input type="color" data-section-color="background"></label>
-    <label>Texte de la section<input type="color" data-section-color="text"></label>
+    <%= render "color_picker", key: "studio-section-background", label: "Fond de la section", hooks: { section_color: "background" } %>
+    <%= render "color_picker", key: "studio-section-text", label: "Texte de la section", hooks: { section_color: "text" } %>
     <p class="studio-control-help">Le fond uni remplace le dégradé. Le texte s’adapte tant que vous ne choisissez pas sa couleur. Les choix faits sur un élément restent prioritaires.</p>
     <button type="button" class="studio-section-select" data-select-section>Sélectionner toute la section</button>
   </div></details>
   <fieldset data-section-template-controls hidden><legend>Modèle de section</legend><p class="studio-control-help">Conservez toute la section pour la réutiliser sur d’autres pages.</p><button type="button" class="studio-section-select" data-template-save>Enregistrer comme modèle</button><button type="button" class="studio-section-select" data-template-update hidden>Mettre à jour le modèle d’origine</button></fieldset>
-  <fieldset data-element-colors><legend>Couleurs de l’élément</legend><div class="studio-control-row"><label>Texte<input type="color" data-simple-style="color"></label><label>Fond<input type="color" data-simple-style="background-color"></label></div></fieldset>
+  <fieldset data-element-colors><legend>Couleurs de l’élément</legend><%= render "color_picker", key: "studio-element-text", label: "Texte", hooks: { simple_style: "color" } %>
+    <%= render "color_picker", key: "studio-element-background", label: "Fond", hooks: { simple_style: "background-color" } %></fieldset>
   <fieldset><legend>Typographie</legend>
     <div class="studio-control-field"><label for="studio-element-font">Police</label><select id="studio-element-font" data-simple-style="font-family"><option value="">Police du site</option><%= options_for_select(StudioVersion::FONTS) %></select></div>
     <label>Taille du texte<select data-simple-style="font-size"><option value="">Taille de la page</option><option value="14px">Petit</option><option value="18px">Normal</option><option value="28px">Grand</option><option value="48px">Très grand</option><option value="72px">Titre principal</option></select></label>
     <label>Taille précise (px)<input type="number" min="8" max="240" step="1" data-simple-font-size></label>
     <label>Épaisseur<select data-simple-style="font-weight"><option value="">Épaisseur actuelle</option><option value="400">Normal</option><option value="600">Mis en valeur</option><option value="800">Gras</option></select></label>
-    <label>Alignement<select data-simple-style="text-align"><option value="left">À gauche</option><option value="center">Centré</option><option value="right">À droite</option><option value="justify">Justifié</option></select></label>
+    <label>Alignement du texte<select data-simple-style="text-align"><option value="left">À gauche</option><option value="center">Centré</option><option value="right">À droite</option><option value="justify">Justifié</option></select></label>
+  </fieldset>
+  <fieldset data-studio-placement-panel hidden><legend>Placement de l’élément</legend>
+    <p class="studio-v2-placement-target" data-studio-placement-target aria-live="polite"></p>
+    <label>Position horizontale<select data-studio-placement><option value="">Mise en page d’origine</option><option value="start">À gauche du conteneur</option><option value="center">Au centre du conteneur</option><option value="end">À droite du conteneur</option></select></label>
+    <p class="studio-control-help">Pour déplacer plusieurs éléments ensemble, sélectionnez leur conteneur. Sur un élément pleine largeur, utilisez « Alignement du texte ».</p>
+    <button type="button" class="studio-section-select studio-v2-placement-actions" data-studio-select-parent>Sélectionner le conteneur parent</button>
   </fieldset>
   <fieldset><legend>Dimensions et espaces</legend>
     <label>Largeur<select data-simple-style="width"><option value="">Largeur actuelle</option><option value="auto">Automatique</option><option value="100%">Toute la largeur</option><option value="50%">La moitié</option><option value="33.333%">Un tiers</option></select></label>
     <label>Espace intérieur <output></output><input type="range" min="0" max="160" data-simple-style="padding"></label>
+    <label>Espace au-dessus <output></output><input type="range" min="0" max="160" data-simple-style="margin-block-start"></label>
+    <label>Espace au-dessous <output></output><input type="range" min="0" max="160" data-simple-style="margin-block-end"></label>
     <label>Arrondi des coins <output></output><input type="range" min="0" max="120" data-simple-style="border-radius"></label>
     <label>Visibilité <output></output><input type="range" min="0" max="100" data-simple-style="opacity"></label>
   </fieldset>
@@ -27,7 +36,9 @@
 <div class="studio-v2-wave-controls" data-wave-controls hidden>
   <strong>Vague de séparation</strong>
   <label>Direction<select data-wave-direction><option value="up">Vers le haut</option><option value="down">Vers le bas</option><option value="left">Vers la gauche</option><option value="right">Vers la droite</option></select></label>
-  <label>Couleur de la vague<input type="color" data-wave-color value="#cdae4f"></label>
+  <label>Composition<select data-wave-mode><option value="single">Vague simple</option><option value="double">Double vague</option></select></label>
+  <%= render "color_picker", key: "studio-wave-color", label: "Couleur de la vague", hooks: { wave_color: true }, value: "#cdae4f" %>
+  <%= render "color_picker", key: "studio-wave-accent", label: "Couleur de la deuxième vague", hooks: { wave_accent_color: true }, value: "#0f7184", hidden: true %>
   <% { "roundness" => ["Courbure", 0, 100, 55], "depth" => ["Profondeur", 10, 110, 65], "height" => ["Hauteur", 40, 240, 100], "angle" => ["Inclinaison", -15, 15, 0] }.each do |key, (label, min, max, value)| %>
     <label><%= label %> <output data-wave-output="<%= key %>"></output><input type="range" min="<%= min %>" max="<%= max %>" value="<%= value %>" data-wave-control="<%= key %>"></label>
   <% end %>

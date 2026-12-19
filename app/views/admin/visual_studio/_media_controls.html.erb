@@ -1,0 +1,34 @@
+<div data-studio-media-editor hidden>
+  <div data-studio-video-fields hidden>
+    <div class="studio-v2-inline-help"><strong>Vidéo</strong><p>Utilisez l’adresse directe d’un MP4 ou d’un WebM. Les liens de page YouTube, Vimeo ou de partage Drive ne sont pas pris en charge. Testez le lecteur dans l’aperçu.</p></div>
+    <label class="studio-v2-animation-field">Adresse de la vidéo
+      <input type="text" inputmode="url" maxlength="2048" placeholder="https://…/video.mp4" data-native-video-source>
+    </label>
+  </div>
+  <div data-studio-testimonial-fields hidden>
+    <div class="studio-v2-inline-help"><strong>Témoignages</strong><p>Personnalisez les citations choisies pour cette rubrique. Les avis publiés par les membres ne sont pas modifiés.</p></div>
+    <label class="studio-v2-animation-field">Citation éditoriale 1<textarea rows="3" maxlength="1000" data-testimonial-input="quote-0"></textarea></label>
+    <label class="studio-v2-animation-field">Citation éditoriale 2<textarea rows="3" maxlength="1000" data-testimonial-input="quote-1"></textarea></label>
+    <label class="studio-v2-animation-field">Média à droite
+      <select data-testimonial-input="mode">
+        <option value="auto">Conserver le média d’origine</option>
+        <option value="image">Afficher une photo</option>
+        <option value="video">Afficher une courte vidéo</option>
+      </select>
+    </label>
+    <div data-studio-testimonial-video-options hidden>
+      <label class="studio-v2-animation-field">Adresse directe du MP4 ou WebM
+        <input type="text" inputmode="url" maxlength="2048" placeholder="https://…/temoignage.mp4" data-testimonial-input="video">
+        <small>Un lien direct vers un fichier est nécessaire ; les pages de partage ne sont pas compatibles.</small>
+      </label>
+    </div>
+    <div data-studio-testimonial-image-options hidden>
+      <label class="studio-v2-animation-field">Photo ou image de couverture
+        <select data-testimonial-input="image"><option value="">Conserver le visuel d’origine</option></select>
+      </label>
+      <label class="studio-v2-animation-field">Description de l’image
+        <input type="text" maxlength="180" data-testimonial-input="alt">
+      </label>
+    </div>
+  </div>
+</div>

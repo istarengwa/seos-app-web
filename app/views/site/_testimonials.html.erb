@@ -1,6 +1,32 @@
 <% testimonials = Testimonial.where(status: "published", removed_at: nil).includes(:user).order(id: :desc).limit(30).select(&:publicly_visible?).first(3) %>
+<% editorial = local_assigns.fetch(:editorial) %>
+<% cards = [] %>
 <% if testimonials.empty? %>
-  <% 2.times do |index| %><article class="testimonial"><span class="quote" aria-hidden="true">“</span><p data-field="example-quote-<%= index %>"><%= section_values.fetch("example-quote-#{index}") %></p><small>Illustration · les témoignages publiés des membres seront présentés ici.</small></article><% end %>
-  <div class="testimonial home-testimonial-image"><%= image_tag site_image_path(section_values.fetch("image-0")), alt: section_values.fetch("alt-0"), loading: "lazy", width: 480, height: 320, data: { image: "image-0", alt: "alt-0" } %></div>
+  <% editorial.fetch(:examples).each_with_index do |quote, index| %>
+    <% value = editorial.fetch(:quotes)[index] || quote %>
+    <% cards << capture do %><article class="testimonial"><span class="quote" aria-hidden="true">“</span><p data-studio-editorial-quote-index="<%= index %>"><%= value %></p><small><%= editorial.fetch(:quotes)[index] ? "Témoignage sélectionné par SEOS" : "Illustration · les témoignages publiés des membres seront présentés ici." %></small></article><% end %>
+  <% end %>
+<% else %>
+  <% editorial.fetch(:quotes).each_with_index do |quote, index| %>
+    <% next if quote.blank? %>
+    <% cards << capture do %><article class="testimonial"><span class="quote" aria-hidden="true">“</span><p data-studio-editorial-quote-index="<%= index %>"><%= quote %></p><small>Témoignage sélectionné par SEOS</small></article><% end %>
+  <% end %>
+  <% testimonials.each do |testimonial| %>
+    <% cards << capture do %><article class="testimonial"><div class="quote" aria-hidden="true">“</div><p><%= testimonial.quote %></p><div class="provider"><div><strong><%= testimonial.display_name_snapshot %></strong><small><%= testimonial.public_location_snapshot %></small></div></div></article><% end %>
+  <% end %>
 <% end %>
-<% testimonials.each do |testimonial| %><article class="testimonial"><div class="quote" aria-hidden="true">“</div><p><%= testimonial.quote %></p><div class="provider"><div><strong><%= testimonial.display_name_snapshot %></strong><small><%= testimonial.public_location_snapshot %></small></div></div></article><% end %>
+<% if testimonials.empty? || editorial.fetch(:mode) != "auto" %>
+  <% media = capture do %>
+    <% if editorial.fetch(:mode) == "video" && editorial.fetch(:video) %>
+      <figure class="testimonial home-testimonial-image home-testimonial-video">
+        <video controls playsinline preload="metadata" src="<%= editorial.fetch(:video) %>" <% if editorial.fetch(:image) %>poster="<%= site_image_path(editorial.fetch(:image)) %>"<% end %> aria-label="Témoignage vidéo SEOS">
+          Votre navigateur ne peut pas lire cette vidéo.
+        </video>
+      </figure>
+    <% elsif editorial.fetch(:image) %>
+      <div class="testimonial home-testimonial-image"><%= image_tag site_image_path(editorial.fetch(:image)), alt: editorial.fetch(:alt), loading: "lazy", width: 480, height: 320 %></div>
+    <% end %>
+  <% end %>
+  <% cards.insert([2, cards.size].min, media) %>
+<% end %>
+<%= safe_join(cards) %>

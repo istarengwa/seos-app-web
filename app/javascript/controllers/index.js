@@ -45,3 +45,6 @@ application.register("dashboard-activity", DashboardActivityController)
 
 import StudioReviewController from "./studio_review_controller"
 application.register("studio-review", StudioReviewController)
+
+import HomeNavigationController from "./home_navigation_controller"
+application.register("home-navigation", HomeNavigationController)

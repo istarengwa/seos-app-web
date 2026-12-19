@@ -1,11 +1,12 @@
 # A declarative document: user content never supplies HTML, CSS or JavaScript.
 class SiteDesign
   SOURCE = Rails.root.join("config/studio/maquette.json")
+  LEGACY_SEOS_PAGES = %w[gift service-exchanges service-points about-us faq professional-exchanges].freeze
   RETIRED_TEMPLATES = %w[home-10 community-support].freeze
   ATOMIC_TEMPLATES = %w[heading paragraph image button divider spacer text].freeze
   CHROME = {
     "header" => { "mobile_join_label" => "Créer un compte", "join_label" => "Rejoindre SEOS", "login_label" => "Connexion", "account_label" => "Mon espace", "logo" => "seos-logo.png", "alt" => "SEOS", "links" => [ { "label" => "Découvrir", "url" => "/" }, { "label" => "Annonces", "url" => "/annonces" }, { "label" => "La communauté", "url" => "/communaute" }, { "label" => "Voyage solidaire", "url" => "/voyage-solidaire" } ] },
-    "footer" => { "logo" => "seos-logo.png", "alt" => "SEOS", "title" => "La communauté francophone d’entraide et d’échange de services.", "description" => "", "links" => [
+    "footer" => { "managed_links" => false, "logo" => "seos-logo.png", "alt" => "SEOS", "title" => "La communauté francophone d’entraide et d’échange de services.", "description" => "", "links" => [
       { "label" => "Le concept", "url" => "/#presentation" }, { "label" => "Les annonces", "url" => "/annonces" }, { "label" => "Chaîne d’entraide", "url" => "/#site-section-home-4" },
       { "label" => "Publier", "url" => "/compte/annonces/new" }, { "label" => "Voyage solidaire", "url" => "/voyage-solidaire" }, { "label" => "Mon espace", "url" => "/compte" }, { "label" => "Contact", "url" => "/contact" },
       { "label" => "Sécurité", "url" => "/confiance" }, { "label" => "Règles et CGU", "url" => "/legal/cgu" }, { "label" => "Centre légal", "url" => "/legal" },
@@ -54,7 +55,7 @@ class SiteDesign
   def self.editable_templates = templates.except(*RETIRED_TEMPLATES)
   def self.page_paths(slug)
     paths = [ "/pages/#{slug}", "/decouvrir/#{slug}" ]
-    paths << "/#{slug}" if %w[communaute voyage-solidaire legal].include?(slug)
+    paths << "/#{slug}" if (%w[communaute voyage-solidaire legal] + LEGACY_SEOS_PAGES).include?(slug)
     paths
   end
   def self.safe_url?(value)
@@ -88,11 +89,16 @@ class SiteDesign
       return false unless chrome.is_a?(Hash) && (chrome.keys - CHROME.fetch(area).keys).empty?
       return false unless chrome.all? { |key, value| case key
                                                      when "logo" then image?(value)
-                                                     when "links" then value.is_a?(Array) && value.size <= 24 && value.all? { |link| link.is_a?(Hash) && link.keys.sort == %w[label url] && text?(link["label"]) && link["label"].present? && safe_url?(link["url"]) }
+                                                     when "links" then SiteNavigation.valid?(value)
+                                                     when "managed_links" then value == true || value == false
                                                      else text?(value)
                                                      end }
       return false if chrome.any? { |key, value| key.end_with?("_label") && value.blank? }
       return false if chrome["logo"].present? && chrome["alt"].blank?
+      if area == "footer" && chrome["managed_links"]
+        urls = SiteNavigation.leaves(chrome.fetch("links", [])).map { |item| item.fetch("url") }
+        return false unless (SiteNavigation.required_footer_paths - urls).empty?
+      end
     end
     pages = data.fetch("pages", {})
     return false unless pages.is_a?(Hash) && pages.size <= 50
@@ -120,7 +126,9 @@ class SiteDesign
     values.all? do |key, value|
       case template["fields"][key]["type"]
       when "slides" then slides?(value)
-      when "video" then value == "" || (safe_url?(value) && value.match?(/\.(mp4|webm)(\?[^#]*)?\z/i))
+      when "video"
+        value == "" || (safe_url?(value) &&
+          (value.match?(%r{\A/medias/[1-9]\d{0,14}\z}) || value.match?(/\.(mp4|webm)(\?[^#]*)?\z/i)))
       when "height" then value.is_a?(String) && value.match?(/\A[0-9]{1,4}\z/) && value.to_i.between?(8, 1200)
       when "url" then safe_url?(value)
       when "image" then image?(value)

@@ -1,1 +1,11 @@
-<video controls playsinline preload="none" poster="<%= site_image_path(values['image-0']) %>" aria-label="Présentation de SEOS" <% if values['video-url'].present? %>src="<%= values['video-url'] %>"<% end %>></video>
+<% source = StudioMediaFields.video_url(values["video-url"]) %>
+<% poster = site_image_path(values.fetch("image-0")) %>
+<% if source %>
+  <video controls playsinline preload="metadata" poster="<%= poster %>" aria-label="Présentation de SEOS" data-studio-video-src="<%= source %>" src="<%= source %>">
+    Votre navigateur ne peut pas lire cette vidéo.
+  </video>
+<% else %>
+  <video controls playsinline preload="metadata" poster="<%= poster %>" aria-label="Présentation de SEOS" data-studio-video-empty>
+    Votre navigateur ne peut pas lire cette vidéo.
+  </video>
+<% end %>

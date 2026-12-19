@@ -1,0 +1,158 @@
+{
+  "reference": "https://seos-france.org",
+  "page_slugs": [
+    "gift",
+    "service-exchanges",
+    "service-points",
+    "about-us",
+    "faq",
+    "professional-exchanges"
+  ],
+  "images_and_fonts": {
+    "donne-et-recoit.png": {
+      "reference": "https://seos-france.org/images/pro-exchanges/donne-et-recoit.png",
+      "sha256": "2991373f33b174b750a8672b0a06bc559aca0850e8a5e491bcc682dddce5fca0",
+      "bytes": 6847
+    },
+    "sunset-1807524_1920.jpg": {
+      "reference": "https://seos-france.org/images/thegift/sunset-1807524_1920.jpg",
+      "sha256": "e30495a44ffd1a35445e22a730fdb5b39da00f577f9565d13ecba7e3d6a041d1",
+      "bytes": 49317
+    },
+    "man-2798968_1920.jpg": {
+      "reference": "https://seos-france.org/images/thegift/man-2798968_1920.jpg",
+      "sha256": "3ef49cb4be6442c6ef25a21e153ac6027413cd9b4abfa847de5c6142a774a724",
+      "bytes": 237943
+    },
+    "gift-4669449_1920.jpg": {
+      "reference": "https://seos-france.org/images/thegift/gift-4669449_1920.jpg",
+      "sha256": "4172ef29c59b9694e2bb4b69a127cdf2fb8a6b6bf8124c64cac4305bac797ce5",
+      "bytes": 292479
+    },
+    "hospice-1821429_1280.jpg": {
+      "reference": "https://seos-france.org/images/thegift/hospice-1821429_1280.jpg",
+      "sha256": "0b2870f836b86ead7ef5b2f37b11c39910def6678c7b2877b594fd276e049e01",
+      "bytes": 107352
+    },
+    "enjoyment-of-life-654536_1280.jpg": {
+      "reference": "https://seos-france.org/images/exchanges/enjoyment-of-life-654536_1280.jpg",
+      "sha256": "025ba6d38acf19602aaa15237d3c162bbe928d2dff7d714d988172c45c91bad9",
+      "bytes": 225032
+    },
+    "echanger-accueil.png": {
+      "reference": "https://seos-france.org/images/exchanges/echanger-accueil.png",
+      "sha256": "c097352316f114af9b8fa252645867830a6fd764f945476616d89bb8700f8921",
+      "bytes": 7716
+    },
+    "elvchev.png": {
+      "reference": "https://seos-france.org/images/exchanges/elvchev.png",
+      "sha256": "2909d390e016300f70e6d07b0bf6af827dd0663074df316821c4f67e1d5c1f38",
+      "bytes": 394835
+    },
+    "student.jpg": {
+      "reference": "https://seos-france.org/images/exchanges/student.jpg",
+      "sha256": "8956ce922440dff8f2df5d5831b528cd07ad453b26d042c60c47eb3de2b3a264",
+      "bytes": 27566
+    },
+    "plombiere.png": {
+      "reference": "https://seos-france.org/images/exchanges/plombiere.png",
+      "sha256": "b64bde9a99bb5867428f8c45a22e77b71ef0ec0424318f2fbfd250e964ec8d16",
+      "bytes": 166970
+    },
+    "undraw_team_collaboration_re_ow291-1.png": {
+      "reference": "https://seos-france.org/images/points/undraw_team_collaboration_re_ow291-1.png",
+      "sha256": "8160ab8bd09f9e391d1a6f9b179e8b9e7d811db80e367e95011e8b68a8fbc7bf",
+      "bytes": 17998
+    },
+    "jai-economise-1.png": {
+      "reference": "https://seos-france.org/images/points/Jai-economise-1.png",
+      "sha256": "b6da3123fde492c909e7397556650408b4d8798389f86ed0194e51dcc7eb6919",
+      "bytes": 19765
+    },
+    "275942399_265861962416471_6681458054082806531_n.png": {
+      "reference": "https://seos-france.org/images/points/275942399_265861962416471_6681458054082806531_n.png",
+      "sha256": "ba0e75fe24f2c38a5abd34e726047ea5a01432cf7662e62bea706c40b96aca86",
+      "bytes": 43436
+    },
+    "mecano.png": {
+      "reference": "https://seos-france.org/images/points/mecano.png",
+      "sha256": "0ef07bf57b1a4035b25b442c414729a2642b1eefa0284904de01ccd8f3c499ca",
+      "bytes": 529958
+    },
+    "money-2724241_1920.jpg": {
+      "reference": "https://seos-france.org/images/points/money-2724241_1920.jpg",
+      "sha256": "724c0c16d239ef39dff82c651fab0d45528f445ba44341def93a8314e822646f",
+      "bytes": 531069
+    },
+    "277832746_384693166600157_3645777744541551594_n.png": {
+      "reference": "https://seos-france.org/images/whoarewe/277832746_384693166600157_3645777744541551594_n.png",
+      "sha256": "da04965c591358604ccdaaa1009330e4e4c49e0d764b2b59d8972aa53295d415",
+      "bytes": 317961
+    },
+    "undraw_pitching_re_fpgk-12.png": {
+      "reference": "https://seos-france.org/images/whoarewe/undraw_pitching_re_fpgk-12.png",
+      "sha256": "2888a9c39d019999fe64577175141296160641250115a1555ae096c003a06c3a",
+      "bytes": 6060
+    },
+    "hicham.jpg": {
+      "reference": "https://seos-france.org/images/whoarewe/hicham.jpg",
+      "sha256": "75ee3543e2c854b35331b39b176ab7908d33b6d8b9fb4f5c15071b4020332604",
+      "bytes": 89910
+    },
+    "mour.jpg": {
+      "reference": "https://seos-france.org/images/whoarewe/mour.jpg",
+      "sha256": "6497357374afab576585fbd0c8ba3890b1b5b64fa3fad9af7b9241c385fac4a3",
+      "bytes": 8779
+    },
+    "premiere.png": {
+      "reference": "https://seos-france.org/images/whoarewe/Premiere.png",
+      "sha256": "61bbd84ebccab831781dbe7794b4794f0919cd3d012ad68b42ee6ecc219231b9",
+      "bytes": 25503
+    },
+    "friends-3614311_1920.jpg": {
+      "reference": "https://seos-france.org/images/whoarewe/friends-3614311_1920.jpg",
+      "sha256": "608789238c3f2441772854df23c2af73bab3f3e03ac93f843a35d1711ccce280",
+      "bytes": 183054
+    },
+    "unsplash_cecb0_8hx-o.jpg": {
+      "reference": "https://seos-france.org/images/whoarewe/unsplash_Cecb0_8Hx-o.jpg",
+      "sha256": "10de1d4a5a1344bf90715e84a923f671997addc8008c49421068e0e1c1822e58",
+      "bytes": 1097809
+    },
+    "faqsss.jpg": {
+      "reference": "https://seos-france.org/images/qna/faqsss.jpg",
+      "sha256": "c5de8d83a604b4f04976718e11673a10780a2dc001998eaffe4dbbca00a3fe80",
+      "bytes": 22260
+    },
+    "fa_group-1-.png": {
+      "reference": "https://seos-france.org/images/pro-exchanges/fa_group%20%281%29.png",
+      "sha256": "56b00d7a81cde7f72bb9143859ab8c845fb443aa9aae015d91e9146dc20f403d",
+      "bytes": 2357
+    },
+    "ic_baseline-local-activity-1-.png": {
+      "reference": "https://seos-france.org/images/pro-exchanges/ic_baseline-local-activity%20%281%29.png",
+      "sha256": "19990aee51b488b3d9dcf4d1c4cb12a6e3eba7951c19e6c01d37d2dd352b8652",
+      "bytes": 1301
+    },
+    "healthicons_money-bag.png": {
+      "reference": "https://seos-france.org/images/pro-exchanges/healthicons_money-bag.png",
+      "sha256": "b98f286a86515ca7838b25bb86b3627d9eb9a47a636b1e7a09423d5191a5a481",
+      "bytes": 1816
+    },
+    "unsplash_mnpf-0dtq5c.png": {
+      "reference": "https://seos-france.org/images/pro-exchanges/unsplash_MnPF-0DTQ5c.png",
+      "sha256": "7b50d4b373ec0d18b5882814e6e66106032e7195e8d2387d566e7b3f501c21e3",
+      "bytes": 2232171
+    },
+    "unsplash_wd1lrb9oeeo.png": {
+      "reference": "https://seos-france.org/images/pro-exchanges/unsplash_wD1LRb9OeEo.png",
+      "sha256": "6a7e148acf1ee907228a262931487317aad16c4d80d9c4e8a8f9593576fdce23",
+      "bytes": 2131338
+    },
+    "thegift-donne-et-recoit.png": {
+      "reference": "https://seos-france.org/images/thegift/donne-et-recoit.png",
+      "sha256": "2991373f33b174b750a8672b0a06bc559aca0850e8a5e491bcc682dddce5fca0",
+      "bytes": 6847
+    }
+  }
+}
