@@ -1,0 +1,15 @@
+<% links.each do |item| %>
+  <% if SiteNavigation.group?(item) %>
+    <% children = item.fetch("children") %>
+    <details class="site-nav-group<%= " is-current" if children.any? { |link| site_navigation_current?(link["url"]) } %>" data-controller="disclosure" data-action="keydown@window->disclosure#close click@window->disclosure#close turbo:before-cache@document->disclosure#reset">
+      <summary><%= item.fetch("label") %><span class="site-nav-chevron" aria-hidden="true"></span></summary>
+      <ul class="site-nav-submenu">
+        <% children.each do |link| %>
+          <li><%= link_to link.fetch("label"), link.fetch("url"), aria: { current: ("page" if site_navigation_current?(link.fetch("url"))) } %></li>
+        <% end %>
+      </ul>
+    </details>
+  <% else %>
+    <%= link_to item.fetch("label"), item.fetch("url"), aria: { current: ("page" if site_navigation_current?(item.fetch("url"))) } %>
+  <% end %>
+<% end %>

@@ -166,6 +166,10 @@
 @media(prefers-reduced-motion:reduce){.maquette-surface .site-section .join-art::before,.maquette-surface .site-section .join-art::after{animation:none!important}}
 .maquette-surface .home-testimonial-image { padding: 0; overflow: hidden; }
 .maquette-surface .home-testimonial-image img { width: 100%; height: 100%; min-height: 250px; object-fit: cover; }
+.maquette-surface .home-testimonial-video { margin: 0; align-self: stretch; }
+.maquette-surface .home-testimonial-video video { display: block; width: 100%; height: 100%; min-height: 220px; object-fit: contain; background: var(--deep); }
+@media (min-width: 721px) { .maquette-surface .home-testimonial-video { grid-column: 3; } }
+
 .maquette-surface .chain-example-avatar { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid #d0e6e9; color: var(--deep); }
 .maquette-surface .chain-example-steps article:nth-child(even) .chain-example-avatar { background: #fff6d9; border-color: #ead58d; }
 .maquette-surface .chain-example-steps article { display: flex; flex-direction: column; align-items: flex-start; }
@@ -304,3 +308,16 @@
 .back-to-top:hover { background: var(--gold); color: var(--deep); }
 .back-to-top:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 @media (max-width: 640px) { .back-to-top { right: 16px; bottom: 16px; } }
+
+/* Explicit horizontal placement authored in Studio. Reset removes these classes. */
+.studio-place-start { margin-inline: 0 auto !important; justify-self: start !important; }
+.studio-place-center { margin-inline: auto !important; justify-self: center !important; }
+.studio-place-end { margin-inline: auto 0 !important; justify-self: end !important; }
+.studio-place-column.studio-place-start { align-self: flex-start !important; }
+.studio-place-column.studio-place-center { align-self: center !important; }
+.studio-place-column.studio-place-end { align-self: flex-end !important; }
+.studio-place-fit { width: fit-content; max-width: 100%; }
+.studio-place-as-block { display: block !important; }
+.studio-place-as-flex { display: flex !important; }
+.studio-place-as-grid { display: grid !important; }
+[data-wave-mode="single"] [data-studio-wave-accent] { display: none !important; }

@@ -52,6 +52,8 @@ module SiteHelper
   def site_canvas_html(page)
     doc = Nokogiri::HTML5.fragment(SiteCanvasDocument.sanitize_html(page.dig("canvas", "html")))
     blocks = page.fetch("blocks", [])
+    restore_legacy_presentation_source(doc, blocks)
+    restore_legacy_listing_help(doc)
     dynamic = {
       "home-2" => [ ".category-grid", "site/categories" ],
       "home-3" => [ ".ad-grid", "site/listings" ],
@@ -62,7 +64,13 @@ module SiteHelper
       slots = doc.css(selector)
       next if slots.empty?
       values = SiteDesign.templates.fetch(template_key).fetch("fields").transform_values { |field| field["default"] }.merge(block.fetch("values", {}))
-      slots.each { |slot| slot.inner_html = render(partial, section_values: values) }
+      slots.each do |slot|
+        if template_key == "home-6"
+          render_testimonial_slot(slot, values)
+        else
+          slot.inner_html = render(partial, section_values: values)
+        end
+      end
     end
     doc.css(".travel-missions-slot").each do |slot|
       block = blocks.find { |item| item["template"] == "travel-missions" } || { "id" => "travel-missions", "values" => {} }
@@ -144,7 +152,11 @@ module SiteHelper
     doc.css("img").each { |node| node["src"] = site_image_path(node["src"]); node["loading"] = "lazy" }
     slots = { "home-2" => [ ".category-grid", "categories" ], "home-3" => [ ".ad-grid", "listings" ], "home-6" => [ ".testimonial-grid", "testimonials" ] }
     if block && (slot = slots[block["template"]])
-      doc.at_css(slot.first).inner_html = render("site/#{slot.last}", section_values: values)
+      if block["template"] == "home-6"
+        render_testimonial_slot(doc.at_css(slot.first), values)
+      else
+        doc.at_css(slot.first).inner_html = render("site/#{slot.last}", section_values: values)
+      end
     end
     if block && block["template"] == "travel-missions"
       doc.at_css(".travel-missions-slot").inner_html = render("volunteer_missions/catalogue", values: values, block_id: block["id"])
@@ -157,5 +169,46 @@ module SiteHelper
     root = doc.at_css("section,article,div")
     root["data-app-feature"] = AppFeatures::TEMPLATES[block["template"]] if root && block && AppFeatures::TEMPLATES.key?(block["template"])
     app_feature_markup(doc.to_html)
+  end
+
+  def restore_legacy_listing_help(doc)
+    # Repair the original, dead guide CTA in existing versions without changing stored drafts.
+    # An edited label, destination, or answer remains the editor's choice.
+    doc.css('[data-seos-legacy="service-exchanges"] .exchanges-faq__answer a[href="/#presentation"]').each do |link|
+      paragraph = link.parent.element_children.find { |node| node.name == "p" }
+      next unless link.text.squish == "Consulter le guide"
+      next unless paragraph&.text&.squish == "Toutes les réponses sont disponibles dans notre guide."
+
+      paragraph.content = "Connectez-vous, puis choisissez ce que vous souhaitez proposer ou demander. Vous pourrez vérifier votre annonce avant de la publier."
+      link["href"] = new_account_listing_path
+      link.content = "Commencer une annonce"
+    end
+  end
+
+  def restore_legacy_presentation_source(doc, blocks)
+    videos = doc.css(".video-testimonial > video")
+    sources = blocks.filter_map do |block|
+      StudioMediaFields.video_url(block.dig("values", "video-url")) if block["template"] == "home-5"
+    end.uniq
+    return unless videos.size == 1 && sources.size == 1
+
+    video = videos.first
+    return if video.key?(StudioMediaFields::VIDEO_ATTRIBUTE) || video["src"].present? || video.at_css("source[src]")
+
+    video["src"] = sources.first
+    video[StudioMediaFields::VIDEO_ATTRIBUTE] = sources.first
+    video["preload"] = "metadata"
+  end
+
+  def render_testimonial_slot(slot, values)
+    editorial = StudioMediaFields.testimonials(slot, values)
+    slot.inner_html = render("site/testimonials", editorial: editorial)
+    return unless @feature_editor
+
+    # These are inputs' legacy placeholders, not overrides. The individual
+    # published members' cards remain server-managed.
+    %w[example-quote-0 example-quote-1 image-0 alt-0].each do |key|
+      slot["data-studio-testimonial-default-#{key}"] = values[key]
+    end
   end
 end

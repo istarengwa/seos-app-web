@@ -1,5 +1,10 @@
 <% if page["canvas"].present? %>
-  <%= tag.style SiteCanvasDocument.sanitize_css(page.dig("canvas", "css")), nonce: content_security_policy_nonce %>
+  <% css = SiteCanvasDocument.sanitize_css(page.dig("canvas", "css")) %>
+  <%# Browsers parse style markup as raw text. In the archived pages, escaping
+      CSS quotes breaks scoped selectors and family names. Never allow markup
+      delimiters here, and keep the existing output path for all other pages. %>
+  <% css = css.html_safe if SiteDesign::LEGACY_SEOS_PAGES.include?(slug) && !css.include?("<") %>
+  <%= tag.style css, nonce: content_security_policy_nonce %>
   <%= site_canvas_html(page) %>
 <% else %>
 <% display_blocks = page["blocks"].reject { |block| SiteDesign::RETIRED_TEMPLATES.include?(block["template"]) || !app_feature_visible?(AppFeatures::TEMPLATES[block["template"]]) } %>

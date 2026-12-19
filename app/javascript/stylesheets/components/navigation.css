@@ -37,3 +37,41 @@
 @media (max-width: 720px) {
   .app-shell { --navigation-height: 72px; }
 }
+
+/* The existing homepage remains the background at the top. Once scrolling,
+   the navigation gets its own opaque background without shifting the canvas. */
+.app-shell > .topbar[data-controller~="home-navigation"] {
+  position: fixed;
+}
+.app-shell > .topbar[data-controller~="home-navigation"][data-scrolled] {
+  --navigation-ink: var(--white);
+  --navigation-active: var(--gold);
+  --navigation-text-shadow: none;
+  background: var(--deep);
+  box-shadow: 0 2px 12px rgba(0, 25, 35, .2);
+}
+
+.site-nav-group { position: relative; }
+.site-nav-group > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: .42rem;
+  min-height: 44px; list-style: none; cursor: pointer; color: inherit; padding: 8px 0;
+}
+.site-nav-group > summary::-webkit-details-marker { display: none; }
+.site-nav-chevron { width: .44rem; height: .44rem; border-inline-end: 1.5px solid currentColor; border-block-end: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); flex-shrink: 0; }
+.site-nav-group[open] > summary .site-nav-chevron { transform: translateY(2px) rotate(225deg); }
+.site-nav-group.is-current > summary { color: var(--navigation-active, var(--gold)); }
+.site-nav-submenu { padding: .4rem; margin: 0; list-style: none; color: var(--deep); }
+.nav-links > .site-nav-group > .site-nav-submenu {
+  position: absolute; z-index: 4; min-width: 13.5rem; max-width: 20rem; top: 100%; inset-inline-end: 0;
+  background: var(--white); border: 1px solid var(--line); border-radius: .75rem; box-shadow: var(--shadow);
+}
+.site-nav-submenu a, .app-shell > .topbar .nav-links .site-nav-submenu a {
+  display: block; min-height: 44px; padding: .65rem .7rem; border-radius: .45rem;
+  color: var(--deep); text-shadow: none; text-decoration: none; overflow-wrap: anywhere;
+}
+.site-nav-submenu a:hover, .app-shell > .topbar .nav-links .site-nav-submenu a[aria-current="page"] { color: var(--deep); background: var(--mist); text-decoration: underline; }
+.mobile-navigation .site-nav-group > summary { padding-inline: 12px; color: var(--deep); }
+.mobile-navigation .site-nav-group > summary:hover, .mobile-navigation .site-nav-group.is-current > summary { background: var(--mist); border-radius: 10px; }
+.mobile-navigation .site-nav-submenu { margin-inline: .7rem .25rem; border-inline-start: 2px solid var(--line); }
+.mobile-navigation > .menu-panel { max-height: min(72dvh, 37rem); overflow: auto; overscroll-behavior: contain; }
+.nav-links:has(.site-nav-group) { gap: clamp(.55rem, 1.45vw, 1.15rem); }

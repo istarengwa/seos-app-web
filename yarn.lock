@@ -137,10 +137,20 @@
   resolved "https://registry.yarnpkg.com/@fontsource-variable/dm-sans/-/dm-sans-5.3.0.tgz#691f0c9cb3de0306984a6bddf4fbfc725f135ff9"
   integrity sha512-BpUG5bqePiDFMBM4ZtLSlPdAIOM990uB1dlXzIf4aw21yQR7BmykedLXXXMqGWsR18aMLOsbWccwJNh3ztTQaA==
 
+"@fontsource-variable/merriweather@5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/merriweather/-/merriweather-5.3.1.tgz#ed0ca66582a807a11cc6ec29cc0eb591f391e950"
+  integrity sha512-XC98fyLAd0UrK31H0DTDO4pjp6uW0kjcDF45kNsZZeOWXiBB/gZvPmomtdzzEPcUZM++x2tRUWfc/GcWBNC87Q==
+
 "@fontsource-variable/playfair-display@5.3.0":
   version "5.3.0"
   resolved "https://registry.yarnpkg.com/@fontsource-variable/playfair-display/-/playfair-display-5.3.0.tgz#999c3ff0683d6eb2bd5a09e2db4d07e08f255093"
   integrity sha512-IHdzTvE8eGIXHteZql7KXoqdc3Gfm+Zs1u4XlSC3MeplkwviT3sx/P6gI0tLwg/xIYLF4ZJYveZ5V+bl9cnDwA==
+
+"@fontsource-variable/quicksand@5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/quicksand/-/quicksand-5.3.1.tgz#f1bdcb4afa782c7acdee4afe9e21163701b584ba"
+  integrity sha512-R4VuDKT7ALVqiCb9NdKYklLvJMm/WKwYJSOOAvY4TC7N5cMLXUbV1JVdqLVsMg9dP/qW5J3HvvMYJbTEsHV2ng==
 
 "@hotwired/stimulus@^3.2.2":
   version "3.2.2"

@@ -21,6 +21,28 @@ class MediaController < ApplicationController
     private_response
     response.headers["X-Content-Type-Options"] = "nosniff"
     video = record.is_a?(Testimonial)
-    send_data attachment.blob.download, type: video ? "video/mp4" : attachment.blob.content_type, disposition: "inline", filename: video ? "temoignage.mp4" : attachment.blob.filename.to_s
+    return send_video(attachment.blob) if video
+
+    send_data attachment.blob.download, type: attachment.blob.content_type, disposition: "inline", filename: attachment.blob.filename.to_s
+  end
+
+  private
+
+  def send_video(blob)
+    response.headers["Accept-Ranges"] = "bytes"
+    ranges = Rack::Utils.get_byte_ranges(request.headers["Range"], blob.byte_size) if request.headers["Range"].present?
+    if ranges&.empty?
+      response.headers["Content-Range"] = "bytes */#{blob.byte_size}"
+      return head :range_not_satisfiable
+    end
+
+    options = { type: "video/mp4", disposition: "inline", filename: "temoignage.mp4" }
+    if ranges&.one?
+      range = ranges.first
+      response.headers["Content-Range"] = "bytes #{range.begin}-#{range.end}/#{blob.byte_size}"
+      return send_data blob.service.download_chunk(blob.key, range), **options, status: :partial_content
+    end
+
+    send_data blob.download, **options
   end
 end

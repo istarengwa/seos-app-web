@@ -8,6 +8,7 @@
 .nav { display: flex; align-items: center; gap: 34px; min-height: 86px; }
 .brand { display: inline-flex; align-items: center; flex-shrink: 0; min-height: 44px; }
 .brand img { width: 108px; height: 38px; object-fit: contain; }
+.topbar .nav > .brand img { width: 124px; height: 48px; }
 .nav-links { display: flex; gap: 24px; align-items: center; flex: 1; }
 .nav-links a { color: var(--white); padding-block: 12px; text-decoration: none; }
 .nav-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
@@ -70,6 +71,7 @@ footer p { font-size: .875rem; margin: 0; }
 @media(max-width:720px) {
   .nav { min-height: 72px; gap: 12px; }
   .brand img { width: 92px; height: 33px; }
+  .topbar .nav > .brand img { width: 105px; height: 42px; }
   .nav-actions > .btn-primary,.nav-actions > .login-link { display: none; }
   .nav-actions { gap: 8px; }
   .hero { padding: 66px 0 90px; }

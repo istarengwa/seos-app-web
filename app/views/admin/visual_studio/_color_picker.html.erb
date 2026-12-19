@@ -1,0 +1,9 @@
+<div class="studio-color-picker" data-studio-color-picker <%= "hidden" if local_assigns[:hidden] %>>
+  <label for="<%= key %>"><%= label %></label>
+  <div class="studio-color-picker__fields">
+    <%= tag.input type: "color", id: key, data: hooks, value: local_assigns.fetch(:value, "#ffffff") %>
+    <input type="text" data-hex-input id="<%= key %>-hex" aria-label="Code HEX : <%= label %>"
+           aria-describedby="<%= key %>-hex-error" spellcheck="false" autocomplete="off" maxlength="9" placeholder="#D2B34E">
+  </div>
+  <small id="<%= key %>-hex-error" data-hex-error hidden>Entrez un code à six chiffres, par exemple #D2B34E.</small>
+</div>

@@ -35,7 +35,14 @@ class Studio
     end
   end
   def self.review_errors(version)
-    version.site.fetch("pages", {}).filter_map do |_slug, page|
+    version.site.fetch("pages", {}).filter_map do |slug, page|
+      if SiteDesign::LEGACY_SEOS_PAGES.include?(slug) && page["canvas"].present?
+        canvas = Nokogiri::HTML5.fragment(SiteCanvasDocument.sanitize_html(page.dig("canvas", "html")))
+        next if canvas.css("h1").size == 1 && canvas.text.strip.present?
+
+        next "Ajoutez du contenu à la page « #{page['title']} » avant de la mettre en ligne."
+      end
+
       visible = page["blocks"].reject { |block| block["hidden"] }
       "Ajoutez du contenu à la page « #{page['title']} » avant de la mettre en ligne." if visible.empty? || visible.all? { |block| block["template"] == "text" && block["values"].fetch("body", "").blank? }
     end

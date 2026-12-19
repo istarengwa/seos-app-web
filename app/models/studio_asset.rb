@@ -17,8 +17,15 @@ class StudioAsset < ApplicationRecord
     path = "/medias/#{image.attachment.id}"
     site.fetch("pages", {}).values.any? do |page|
       fragment = Nokogiri::HTML5.fragment(page.dig("canvas", "html").to_s)
-      fragment.css("img[src]").any? do |node|
-        node["src"] == path && ([ node ] + node.ancestors.to_a).none? { |parent| parent["data-app-feature"].present? && !AppFeatures.enabled?(parent["data-app-feature"]) }
+      fragment.css("img[src], video[poster], .testimonial-grid[data-studio-testimonial-image]").any? do |node|
+        reference = case node.name
+        when "img" then node["src"] == path
+        when "video" then node["poster"] == path
+        else
+          %w[image video].include?(node["data-studio-testimonial-mode"]) &&
+            node["data-studio-testimonial-image"] == "asset:#{id}"
+        end
+        reference && ([ node ] + node.ancestors.to_a).none? { |parent| parent["data-app-feature"].present? && !AppFeatures.enabled?(parent["data-app-feature"]) }
       end
     end
   end

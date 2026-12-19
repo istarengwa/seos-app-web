@@ -8,23 +8,13 @@ module FooterHelper
     ContentVersion::LEGAL_SLUGS.include?(slug) ? legal_center_path(anchor: "legal-#{slug}") : url
   end
   def footer_groups(chrome)
-    groups = {
-      "Découvrir" => [ [ "Le concept", "/#presentation" ], [ "Les annonces", "/annonces" ], [ "Associations", associations_path ], [ "Partenaires", partnership_page_path ], [ "Chaîne d’entraide", "/#chaines" ] ],
-      "Participer" => [ [ "Publier", new_account_listing_path ], [ "Voyage solidaire", volunteer_missions_path ], [ "Mon espace", account_root_path ], [ "Contact", contact_path ] ],
-      "Confiance" => [ [ "Sécurité", trust_explanation_path ], [ "Règles et CGU", legal_path("cgu") ], [ "Centre légal", legal_center_path ] ],
-      "Informations légales" => [ [ "Mentions légales", legal_path("mentions-legales") ], [ "Confidentialité & RGPD", legal_path("confidentialite") ], [ "Cookies", legal_path("cookies") ], [ "Gérer mes cookies", privacy_preferences_path ] ]
-    }
-    known = groups.values.flatten(1).map(&:last)
-    chrome["links"].each do |link|
-      link = link.merge("url" => "/#presentation") if link["url"] == "/decouvrir/fonctionnement"
-      existing = groups.values.flatten(1).find { |item| item.last == link["url"] }
-      if existing
-        existing[0] = link["label"]
-      elsif !known.include?(link["url"])
-        groups["Découvrir"] << [ link["label"], link["url"] ]
+    items = visible_site_navigation(SiteNavigation.footer(chrome))
+    items.slice_when { |a, b| SiteNavigation.group?(a) || SiteNavigation.group?(b) }.map do |section|
+      title = SiteNavigation.group?(section.first) ? section.first.fetch("label") : "Liens du site"
+      links = SiteNavigation.leaves(section).map do |link|
+        [ link.fetch("label"), unified_legal_url(link.fetch("url")) ]
       end
+      [ title, links ]
     end
-    removed = (site_version&.deleted_pages || []).flat_map { |slug| SiteDesign.page_paths(slug) }
-    groups.transform_values { |links| links.map { |label, url| [ label, unified_legal_url(url) ] }.reject { |_label, url| removed.include?(url.split(/[?#]/).first) || !app_feature_link_visible?(url) } }
   end
 end

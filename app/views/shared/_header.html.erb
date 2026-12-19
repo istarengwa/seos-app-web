@@ -1,9 +1,9 @@
 <% chrome = site_chrome("header") %>
-<% navigation_links = chrome["links"].select { |link| app_feature_link_visible?(link["url"]) } %>
-<header class="topbar">
+<% navigation_links = visible_site_navigation(chrome["links"]) %>
+<header class="topbar"<% if current_page?(root_path) %> data-controller="home-navigation" data-action="scroll@window->home-navigation#refresh:passive pageshow@window->home-navigation#refresh turbo:before-cache@document->home-navigation#reset"<% end %>>
   <nav class="container nav" aria-label="Navigation principale">
-    <%= link_to root_path, class: "brand", aria: { label: "SEOS — Accueil" } do %><%= image_tag site_image_path(chrome["logo"]), alt: chrome["alt"], width: 108, height: 38 %><% end %>
-    <div class="nav-links"><% navigation_links.each do |link| %><%= link_to link["label"], link["url"], aria: { current: ("page" if current_page?(link["url"]) || (link["url"] != "/" && request.path.start_with?("#{link["url"]}/"))) } %><% end %></div>
+    <%= link_to root_path, class: "brand", aria: { label: "SEOS — Accueil" } do %><%= image_tag site_image_path(chrome["logo"]), alt: chrome["alt"], width: 124, height: 48 %><% end %>
+    <div class="nav-links" data-site-navigation-links="desktop"><%= render "shared/site_navigation_links", links: navigation_links %></div>
     <div class="nav-actions">
       <% unless user_signed_in? %><%= link_to chrome["login_label"], new_user_session_path, class: "btn btn-outline login-link" %><% end %>
       <%= link_to "+ Publier une annonce", new_account_listing_path, class: "btn btn-primary nav-publish" %>
@@ -13,11 +13,11 @@
           <%= render "shared/profile_menu" %>
         </details>
       <% end %>
-      <details class="disclosure mobile-navigation" data-controller="disclosure" data-action="keydown@window->disclosure#close click@window->disclosure#close">
+      <details class="disclosure mobile-navigation" data-controller="disclosure" data-action="keydown@window->disclosure#close click@window->disclosure#close turbo:before-cache@document->disclosure#reset">
         <summary>Menu</summary>
         <div class="menu-panel">
           <%= link_to "+ Publier une annonce", new_account_listing_path %>
-          <% navigation_links.each do |link| %><%= link_to link["label"], link["url"], aria: { current: ("page" if current_page?(link["url"]) || (link["url"] != "/" && request.path.start_with?("#{link["url"]}/"))) } %><% end %>
+          <div data-site-navigation-links="mobile"><%= render "shared/site_navigation_links", links: navigation_links %></div>
           <% unless user_signed_in? %><%= link_to chrome["login_label"], new_user_session_path %><%= link_to chrome["mobile_join_label"], new_user_registration_path %><% end %>
         </div>
       </details>

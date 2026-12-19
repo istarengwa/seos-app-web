@@ -32,8 +32,13 @@ export function outlineLabel(component, config) {
   if (tag === "hr") return "Ligne de séparation"
   if (tag === "ul" || tag === "ol") return `Liste${text ? " : " + text : ""}`
   if (tag === "blockquote") return `Citation${text ? " : " + text : ""}`
-  if (tag === "details") return `Texte à déplier${text ? " : " + text : ""}`
-  if (["p", "span", "strong", "em", "small", "li", "summary"].includes(tag)) return `Texte${text ? " : " + text : " à écrire"}`
+  if (tag === "details" || tag === "summary") {
+    const question = tag === "summary" ? component : component.components().find(child => child.get("tagName") === "summary")
+    const label = question && shorten(textOf(question).replace(/\s*[+−]$/, ""))
+    return `${tag === "summary" ? "Question" : "Accordéon"}${label ? " : " + label : ""}`
+  }
+  if (component.parent()?.get("tagName") === "details") return "Réponse de l’accordéon"
+  if (["p", "span", "strong", "em", "small", "li"].includes(tag)) return `Texte${text ? " : " + text : " à écrire"}`
 
   const heading = descendants(component).find(item => /^h[1-3]$/.test(item.get("tagName")))
   const title = heading && shorten(textOf(heading))

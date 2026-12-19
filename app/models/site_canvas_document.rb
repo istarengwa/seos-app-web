@@ -42,6 +42,16 @@ class SiteCanvasDocument
           node["rel"] = "noopener noreferrer"
         end
       end
+      fragment.css("video").each do |node|
+        # GrapesJS can reserialize a video without its native src. The Studio's
+        # explicit source survives that round-trip, without opening up iframes.
+        source = StudioMediaFields.video_url(node[StudioMediaFields::VIDEO_ATTRIBUTE]) ||
+          StudioMediaFields.video_url(node["src"])
+        source ? node["src"] = source : node.remove_attribute("src")
+        node.css("source").each do |child|
+          child.remove unless StudioMediaFields.video_url(child["src"])
+        end
+      end
       fragment.css(DYNAMIC_SELECTORS.join(",")).each { |node| node.children.remove }
       fragment.to_html
     end
